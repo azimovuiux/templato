@@ -1,7 +1,6 @@
 'use client'
 import { useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import { img } from '@/lib/site'
 
 /** Main image with crossfade, arrows, thumbnails, keyboard arrows and swipe */
 export function Gallery({ images, name }: { images: string[]; name: string }) {
@@ -28,8 +27,8 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
         onPointerDown={(e) => { sx.current = e.clientX }}
         onPointerUp={(e) => { if (sx.current !== null && Math.abs(e.clientX - sx.current) > 40) show(i + (e.clientX < sx.current ? 1 : -1)); sx.current = null }}
       >
-        {prev !== null && <img key={`p${prev}`} decoding="async" src={img(images[prev])} alt="" />}
-        <img key={`c${i}`} className="gal-cur" decoding="async" src={img(images[i])} alt={`${name} preview ${i + 1} of ${n}`} />
+        {prev !== null && <img key={`p${prev}`} decoding="async" src={images[prev]} alt="" />}
+        <img key={`c${i}`} className="gal-cur" decoding="async" src={images[i]} alt={`${name} preview ${i + 1} of ${n}`} />
         {n > 1 && (
           <div className="gal-ui">
             <span className="gal-count" aria-live="polite">{i + 1} / {n}</span>
@@ -44,7 +43,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
         <div className="gal-thumbs">
           {images.map((m, k) => (
             <button key={m + k} className={k === i ? 'on' : ''} aria-label={`Show image ${k + 1}`} aria-current={k === i} onClick={() => show(k)}>
-              <img decoding="async" loading="lazy" src={img(m)} alt="" />
+              <img decoding="async" loading="lazy" src={m} alt="" />
             </button>
           ))}
         </div>

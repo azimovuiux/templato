@@ -1,8 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useState } from 'react'
-import { img } from '@/lib/site'
-import type { ArticleCard as Data } from '@/lib/articles'
+import type { ArticleCard as Data } from '@/lib/content'
 import { ArticleCard } from '../Cards'
 
 /** Category chips, the featured (newest) article and the grid */
@@ -20,7 +19,7 @@ export function ArticleList({ articles, categories }: { articles: Data[]; catego
       {cat === 'All' && first && (
         <Link className="feat-art rv" data-cur="Read" href={`/articles/${first.slug}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <div className="im"><img decoding="async" src={img(first.cover)} alt="" /></div>
+          <div className="im"><img decoding="async" src={first.cover} alt="" /></div>
           <div>
             <div className="meta"><span className="c">{first.category}</span><span>{first.dateText}</span><span>{first.read} min read</span></div>
             <h2>{first.title}</h2>

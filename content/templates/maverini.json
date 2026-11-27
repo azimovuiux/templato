@@ -1,0 +1,45 @@
+{
+  "name": "Maverini",
+  "order": 20,
+  "sub": "Interior Design Studio Template",
+  "group": "space",
+  "cat": "Architecture",
+  "agent": true,
+  "url": "https://www.framer.com/marketplace/templates/maverini/",
+  "images": [
+    "/img/templates/maverini/images/0.webp",
+    "/img/templates/maverini/images/1.webp",
+    "/img/templates/maverini/images/2.webp",
+    "/img/templates/maverini/images/3.webp"
+  ],
+  "best": "Interior architects and design studios that want a calm, animated website to show their projects.",
+  "description": [
+    "Maverini is a ten-page template for interior architects and design studios. Calm layouts and slow, smooth animation let the project photography lead.",
+    "Projects, the gallery and the journal each have their own pages, so the site can grow with the studio. It is also ready as a Framer Agent template."
+  ],
+  "pages": [
+    "Home",
+    "About",
+    "Services",
+    "Work",
+    "Project",
+    "Gallery",
+    "Journal",
+    "Article",
+    "Contact",
+    "404"
+  ],
+  "unit": "pages",
+  "videos": [
+    {
+      "title": "Home page",
+      "src": "/video/templates/maverini/videos/0/src.mp4",
+      "poster": "/img/templates/maverini/videos/0/poster.webp"
+    },
+    {
+      "title": "Project details",
+      "src": "/video/templates/maverini/videos/1/src.mp4",
+      "poster": "/img/templates/maverini/videos/1/poster.webp"
+    }
+  ]
+}

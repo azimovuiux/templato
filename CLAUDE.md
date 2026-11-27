@@ -10,15 +10,22 @@ Website that sells the Templato agency's Framer templates. Next.js 16 (App Route
 
 ## Architecture
 
-- `content/templates.ts` — typed list of every template (images, description, videos, pages). Single source of truth for the catalog, detail pages, home grid, marquee and sitemap.
-- `content/articles/*.md` — one Markdown file per article, frontmatter: title, excerpt, category, date, cover. Read by `lib/articles.ts` (gray-matter + marked).
-- `lib/site.ts` — site URL, email, nav items, social links, `img()` helper (`/img/<name>.webp`).
-- `app/layout.tsx` — Geist font (self-hosted via the `geist` package), metadata, the mode script that runs before paint, and the persistent chrome: FloatingNav, Footer, MobileMenu, CardCursor, SmoothScroll inside MenuProvider.
-- `app/template.tsx` — PageShell: re-mounts per route; adds `ready` (starts hero intro) then `settled`; reveals `.rv` / `.clip` with IntersectionObserver plus a MutationObserver for elements added later.
+- **Admin panel: Keystatic** (open source, `/keystatic`). Schema in `keystatic.config.tsx`. All content is files in `content/`, read on the server by `lib/content.ts` (Keystatic reader). Pages are static; edits in production commit to GitHub and Vercel rebuilds.
+  - `content/templates/<slug>.json` — one file per template, sorted by the `order` field. Single source for catalog, detail pages, home grid, marquee and sitemap.
+  - `content/articles/<slug>.md` — frontmatter (title, excerpt, category, date, cover) + Markdoc body, rendered to HTML with `@markdoc/markdoc`.
+  - `content/home.json`, `content/launch.json` — page copy and images (singletons).
+  - `content/settings.json` — email, socials, contact copy. Imported statically by `lib/site.ts` (`SITE`) so client components can use it.
+  - Uploaded media lives in `public/img/<collection>/<slug>/...` and `public/video/...`, named by Keystatic. Data stores full public paths (`/img/...`), so use them as `src` directly.
+  - Option lists shared by admin and site (template groups, article categories, icon names) are in `lib/options.ts`. Do not import `keystatic.config.tsx` from client code.
+  - Admin is on in dev; in production only with `NEXT_PUBLIC_KEYSTATIC_STORAGE=github` (`lib/admin.ts`), otherwise its routes return 404.
+- `app/layout.tsx` — bare document: Geist font (self-hosted via `geist`), metadata, the mode script that runs before paint. Shared by site and admin.
+- `app/(site)/layout.tsx` — site CSS and the persistent chrome (`components/ui/SiteChrome.tsx`: FloatingNav, Footer, MobileMenu, CardCursor, SmoothScroll inside MenuProvider). `app/not-found.tsx` renders the chrome itself.
+- `app/(site)/template.tsx` — PageShell: re-mounts per route; adds `ready` (starts hero intro) then `settled`; reveals `.rv` / `.clip` with IntersectionObserver plus a MutationObserver for elements added later.
 - Every inner page starts with `<PageHero active="...">` (grey panel with TopBar) from `components/Blocks.tsx`. Big titles use `<Title lines=[...] sup="..."/>`, which splits letters so they rise in.
 - Buttons: always `<Btn>` from `components/ui/Btn.tsx` (rolling label + swapping Lucide arrow).
 - Light mode is the default and is a class on `<html>`: `lm`. Dark styles are the base rules; light overrides are the `.lm ...` block at the end of `globals.css`. Any new colour must be checked in both modes.
 - Contact form posts to `app/api/contact/route.ts` (Resend if `RESEND_API_KEY` is set, else 501 and the form shows the message ready to send by email).
+- When adding editable content: add the field in `keystatic.config.tsx`, fill the existing JSON/MD files, read it via `lib/content.ts` and pass it down as props (client components cannot read files).
 
 ## Design rules set by the owner (do not break)
 
@@ -32,7 +39,7 @@ Website that sells the Templato agency's Framer templates. Next.js 16 (App Route
 8. One font family (Geist). No serif display fonts.
 9. Images must match the topic (articles get topic photos, not random portraits).
 10. The card "View"/"Read" cursor must appear exactly at the pointer and grow in place. It is positioned with the CSS `translate` property (not `transform`) so the scale never offsets it. Keep it that way.
-11. Never invent facts: template data comes from the real Framer listings (framer.com/@mirjalol-tilavoff). No fake stats, testimonials or claims.
+11. Never invent facts (also when filling admin content): template data comes from the real Framer listings (framer.com/@mirjalol-tilavoff). No fake stats, testimonials or claims.
 
 ## Workflow expectations
 

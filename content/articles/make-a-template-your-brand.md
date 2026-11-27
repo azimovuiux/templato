@@ -1,11 +1,12 @@
 ---
-title: "Making a template feel like your brand"
-excerpt: "Three changes that turn a recognisable template into a site that looks like it was made for you."
+title: Making a template feel like your brand
+excerpt: >-
+  Three changes that turn a recognisable template into a site that looks like it
+  was made for you.
 category: Guides
 date: 2026-10-20
-cover: art6
+cover: /img/articles/make-a-template-your-brand/cover.webp
 ---
-
 Visitors rarely notice that a site started as a template. What they notice is when it does not feel like the business behind it. Three areas do most of the work of making a template yours.
 
 ## Type

@@ -1,15 +1,14 @@
 'use client'
 import { useRef, useState } from 'react'
 import { Play } from 'lucide-react'
-import { img } from '@/lib/site'
-import type { TemplateVideo } from '@/content/templates'
+import type { TemplateVideo } from '@/lib/content'
 
 function VideoCard({ v, onPlay }: { v: TemplateVideo; onPlay: (el: HTMLVideoElement) => void }) {
   const ref = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
   return (
     <figure className={`vcard rv ${playing ? 'playing' : ''}`}>
-      <video ref={ref} preload="none" playsInline controls={playing} poster={img(v.poster)} src={v.src} onEnded={() => setPlaying(false)} />
+      <video ref={ref} preload="none" playsInline controls={playing} poster={v.poster} src={v.src} onEnded={() => setPlaying(false)} />
       <button className="vplay" aria-label={`Play ${v.title}`} onClick={() => { const el = ref.current!; onPlay(el); setPlaying(true); el.play().catch(() => {}) }}>
         <span><Play strokeWidth={1.75} /></span>
       </button>

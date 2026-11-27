@@ -1,0 +1,31 @@
+{
+  "name": "Aleia",
+  "order": 130,
+  "sub": "AI consulting & strategy template",
+  "group": "agency",
+  "cat": "Services",
+  "agent": false,
+  "url": "https://www.framer.com/marketplace/templates/aleia/",
+  "images": [
+    "/img/templates/aleia/images/0.webp",
+    "/img/templates/aleia/images/1.webp",
+    "/img/templates/aleia/images/2.webp",
+    "/img/templates/aleia/images/3.webp"
+  ],
+  "best": "Consultancies and agencies offering AI, strategy, data, automation or B2B tech services.",
+  "description": [
+    "Aleia is a template for consultancies that offer AI, strategy, data or automation services.",
+    "Seven focused pages cover the essentials, including an insights section with article pages for sharing your thinking."
+  ],
+  "pages": [
+    "Home",
+    "About",
+    "Services",
+    "Insights",
+    "Article",
+    "Contact",
+    "404"
+  ],
+  "unit": "pages",
+  "videos": []
+}

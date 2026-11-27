@@ -1,11 +1,12 @@
 ---
-title: "Template or custom site? How to decide"
-excerpt: "When a template is the smart move, when it is not, and the middle path most teams overlook."
+title: Template or custom site? How to decide
+excerpt: >-
+  When a template is the smart move, when it is not, and the middle path most
+  teams overlook.
 category: Business
 date: 2026-10-27
-cover: art5
+cover: /img/articles/template-or-custom-site/cover.webp
 ---
-
 Every new website starts with the same question: do we start from a template or design from scratch? Both are good answers in the right situation. The trick is to be honest about which situation you are in.
 
 ## When a template is the right call

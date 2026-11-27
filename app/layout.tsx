@@ -1,14 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { GeistSans } from 'geist/font/sans'
-import './globals.css'
 import { SITE } from '@/lib/site'
 import { MODE_SCRIPT } from '@/components/ui/ModeToggle'
-import { MenuProvider } from '@/components/ui/MenuContext'
-import { SmoothScroll } from '@/components/ui/SmoothScroll'
-import { FloatingNav } from '@/components/ui/FloatingNav'
-import { MobileMenu } from '@/components/ui/MobileMenu'
-import { Footer } from '@/components/ui/Footer'
-import { CardCursor } from '@/components/ui/CardCursor'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -34,22 +27,14 @@ export const viewport: Viewport = {
   ],
 }
 
+/** Bare document shared by the site (app/(site)/layout.tsx) and the admin panel (app/keystatic) */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={GeistSans.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: MODE_SCRIPT }} />
       </head>
-      <body>
-        <MenuProvider>
-          <SmoothScroll />
-          <FloatingNav />
-          <main>{children}</main>
-          <Footer />
-          <MobileMenu />
-          <CardCursor />
-        </MenuProvider>
-      </body>
+      <body>{children}</body>
     </html>
   )
 }

@@ -1,0 +1,37 @@
+{
+  "name": "Ondine",
+  "order": 40,
+  "sub": "A quiet world of modern cosmetics",
+  "group": "shop",
+  "cat": "Beauty",
+  "agent": false,
+  "url": "https://www.framer.com/marketplace/templates/ondine/",
+  "images": [
+    "/img/templates/ondine/images/0.webp",
+    "/img/templates/ondine/images/1.webp",
+    "/img/templates/ondine/images/2.webp",
+    "/img/templates/ondine/images/3.webp"
+  ],
+  "best": "Modern skincare and beauty brands that want a calm, editorial online store.",
+  "description": [
+    "Ondine is an editorial store template for modern skincare and beauty brands. It reads like a quiet magazine and sells like a shop.",
+    "Ingredients, the founder story, reviews and boutiques all have dedicated pages, alongside the collection and product pages."
+  ],
+  "pages": [
+    "Home",
+    "Collection",
+    "Product Detail",
+    "Ingredients",
+    "Founder",
+    "Journal",
+    "Article",
+    "Reviews",
+    "Boutiques",
+    "Contact",
+    "Privacy",
+    "Terms",
+    "404"
+  ],
+  "unit": "pages",
+  "videos": []
+}

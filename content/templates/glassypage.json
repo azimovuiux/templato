@@ -1,0 +1,25 @@
+{
+  "name": "GlassyPage",
+  "order": 150,
+  "sub": "Liquid glass cursor coming soon",
+  "group": "launch",
+  "cat": "Coming soon",
+  "agent": false,
+  "url": "https://www.framer.com/marketplace/templates/glassypage/",
+  "images": [
+    "/img/templates/glassypage/images/0.webp",
+    "/img/templates/glassypage/images/1.webp",
+    "/img/templates/glassypage/images/2.webp"
+  ],
+  "best": "Teams announcing an upcoming launch or event who need one striking page before the full site.",
+  "description": [
+    "GlassyPage is a one-page coming soon template with a liquid glass cursor effect.",
+    "Use it to announce a launch or an event while the full site is still being built."
+  ],
+  "pages": [
+    "Coming soon"
+  ],
+  "pageCount": 1,
+  "unit": "pages",
+  "videos": []
+}

@@ -1,11 +1,12 @@
 ---
-title: "How to launch a Framer template in one day"
-excerpt: "A realistic plan for going from a fresh duplicate to a live domain before the day is over."
+title: How to launch a Framer template in one day
+excerpt: >-
+  A realistic plan for going from a fresh duplicate to a live domain before the
+  day is over.
 category: Guides
 date: 2026-11-24
-cover: art1
+cover: /img/articles/launch-a-framer-template-in-a-day/cover.webp
 ---
-
 A template saves you the design work, but it does not launch itself. The difference between a site that goes live today and one that sits half-finished for a month is almost always preparation, not skill. Here is the order we follow when we launch a template for a client in a single day.
 
 ## Get your content ready first

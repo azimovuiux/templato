@@ -1,11 +1,12 @@
 ---
-title: "Framer CMS basics: what to set up before you publish"
-excerpt: "Collections, fields and detail pages explained in plain words, with a checklist for template buyers."
+title: 'Framer CMS basics: what to set up before you publish'
+excerpt: >-
+  Collections, fields and detail pages explained in plain words, with a
+  checklist for template buyers.
 category: Framer
 date: 2026-11-10
-cover: art3
+cover: /img/articles/framer-cms-basics/cover.webp
 ---
-
 The CMS is the part of a Framer site that keeps repeating content organised. Projects, products, articles and team members are all good candidates. If you bought a template, the collections already exist. Your job is to understand them well enough to fill them properly.
 
 ## Collections and fields

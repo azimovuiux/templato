@@ -1,17 +1,18 @@
 'use client'
 import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
-import { TEMPLATES, TEMPLATE_GROUPS } from '@/content/templates'
+import { TEMPLATE_GROUPS } from '@/lib/site'
+import type { Template } from '@/lib/content'
 import { TemplateCard } from '../Cards'
 
 /** Filter chips, search and the two-column template grid */
-export function Catalog() {
+export function Catalog({ templates: TEMPLATES }: { templates: Template[] }) {
   const [group, setGroup] = useState<string>('all')
   const [q, setQ] = useState('')
   const list = useMemo(() => {
     const s = q.trim().toLowerCase()
     return TEMPLATES.filter((t) => (group === 'all' || t.group === group) && (!s || `${t.name} ${t.sub} ${t.cat}`.toLowerCase().includes(s)))
-  }, [group, q])
+  }, [TEMPLATES, group, q])
   const reset = () => { setGroup('all'); setQ('') }
 
   return (

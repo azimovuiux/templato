@@ -1,11 +1,12 @@
 ---
-title: "Choosing the right Framer template for your business"
-excerpt: "Look past the hero. Five questions that tell you whether a template will still fit in six months."
+title: Choosing the right Framer template for your business
+excerpt: >-
+  Look past the hero. Five questions that tell you whether a template will still
+  fit in six months.
 category: Business
 date: 2026-11-18
-cover: art2
+cover: /img/articles/choose-the-right-framer-template/cover.webp
 ---
-
 Template galleries are full of beautiful first screens. The hero is what makes you click, but it is the rest of the site that you will live with. Before you choose, run through these questions.
 
 ## Does it have the pages you need?

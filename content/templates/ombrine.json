@@ -1,0 +1,36 @@
+{
+  "name": "Ombrine",
+  "order": 90,
+  "sub": "Luxury fashion store",
+  "group": "shop",
+  "cat": "Fashion",
+  "agent": true,
+  "url": "https://www.framer.com/marketplace/templates/ombrine/",
+  "images": [
+    "/img/templates/ombrine/images/0.webp",
+    "/img/templates/ombrine/images/1.webp",
+    "/img/templates/ombrine/images/2.webp",
+    "/img/templates/ombrine/images/3.webp"
+  ],
+  "best": "Luxury fashion labels that sell looks and single pieces through a Shopify store, with checkout handled by Shopify.",
+  "description": [
+    "Ombrine is a luxury fashion store template. Shoppers browse complete looks or single pieces, and checkout is handled by Shopify.",
+    "Twelve pages include the atelier story, store locations, a journal and a template guide. It is also ready as a Framer Agent template."
+  ],
+  "pages": [
+    "Home",
+    "Collection",
+    "Product",
+    "Looks",
+    "Look Detail",
+    "Atelier",
+    "Journal",
+    "Article",
+    "Stores",
+    "Legal",
+    "404",
+    "Template Guide"
+  ],
+  "unit": "pages",
+  "videos": []
+}

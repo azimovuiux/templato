@@ -1,11 +1,12 @@
 ---
-title: "An SEO checklist for a new Framer site"
-excerpt: "The settings that matter on launch day, and the ones you can safely leave for later."
+title: An SEO checklist for a new Framer site
+excerpt: >-
+  The settings that matter on launch day, and the ones you can safely leave for
+  later.
 category: SEO
 date: 2026-11-03
-cover: art4
+cover: /img/articles/seo-checklist-new-framer-site/cover.webp
 ---
-
 Search engines reward sites that are clear, fast and honest about what they offer. You do not need a specialist to get the basics right on day one. Work through this list before and right after you publish.
 
 ## Before you publish

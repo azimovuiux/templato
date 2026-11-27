@@ -1,0 +1,35 @@
+{
+  "name": "Caldren",
+  "order": 70,
+  "sub": "Luxury Real Estate Company",
+  "group": "space",
+  "cat": "Real Estate",
+  "agent": false,
+  "url": "https://www.framer.com/marketplace/templates/caldren/",
+  "images": [
+    "/img/templates/caldren/images/0.webp",
+    "/img/templates/caldren/images/1.webp",
+    "/img/templates/caldren/images/2.webp",
+    "/img/templates/caldren/images/3.webp"
+  ],
+  "best": "Real estate agencies, developers and independent brokers who want a luxury property site with listings, filters and lead capture.",
+  "description": [
+    "Caldren is a luxury real estate template for agencies, developers and independent brokers.",
+    "Properties, developments and locations each have list and detail pages, with filters for listings and forms that capture leads."
+  ],
+  "pages": [
+    "Home",
+    "Properties",
+    "Property Detail",
+    "Developments",
+    "Development Detail",
+    "Locations",
+    "Journal",
+    "Journal Article",
+    "About",
+    "Contact",
+    "404"
+  ],
+  "unit": "pages",
+  "videos": []
+}

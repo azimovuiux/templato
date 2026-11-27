@@ -1,0 +1,34 @@
+{
+  "name": "Lacquer",
+  "order": 110,
+  "sub": "Premium template for design teams",
+  "group": "agency",
+  "cat": "Agency",
+  "agent": false,
+  "url": "https://www.framer.com/marketplace/templates/lacquer/",
+  "images": [
+    "/img/templates/lacquer/images/0.webp",
+    "/img/templates/lacquer/images/1.webp",
+    "/img/templates/lacquer/images/2.webp",
+    "/img/templates/lacquer/images/3.webp"
+  ],
+  "best": "Design studios, branding and web agencies, freelancers and creative teams that want their best work up front.",
+  "description": [
+    "Lacquer is a premium portfolio template for design studios, agencies and freelancers.",
+    "Work, services and the studio each have their own pages, and there is even a page for selling your own templates or products."
+  ],
+  "pages": [
+    "Home",
+    "Work",
+    "Work detail",
+    "Templates",
+    "Services",
+    "Service detail",
+    "Studio",
+    "Contact",
+    "404",
+    "Loader"
+  ],
+  "unit": "pages",
+  "videos": []
+}

@@ -4,7 +4,7 @@ import { ArrowRight, Copy } from 'lucide-react'
 import { SITE } from '@/lib/site'
 import { Btn } from '../ui/Btn'
 
-const TOPICS = ['Template setup', '1-day launch', 'Custom site', 'Something else']
+const TOPICS = SITE.contactTopics.length ? SITE.contactTopics : ['General question']
 
 /**
  * Sends to /api/contact. When email sending is not configured (no RESEND_API_KEY) or fails,

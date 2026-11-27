@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { img } from '@/lib/site'
-import { pagesLabel, type Template } from '@/content/templates'
-import type { ArticleCard as ArticleCardData } from '@/lib/articles'
+import { pagesLabel } from '@/lib/site'
+import type { Template, ArticleCard as ArticleCardData } from '@/lib/content'
 
 /** Template card: image with name, subtitle and badges. The pointer turns into "View" over it. */
 export function TemplateCard({ t, reveal = 'rv', style }: { t: Template; reveal?: 'rv' | 'clip'; style?: CSSProperties }) {
@@ -10,7 +9,7 @@ export function TemplateCard({ t, reveal = 'rv', style }: { t: Template; reveal?
   return (
     <Link className={`tpl ${reveal}`} data-cur="View" href={`/templates/${t.slug}`} style={style}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img decoding="async" loading="lazy" src={img(t.images[0])} alt={`${t.name} template preview`} />
+      <img decoding="async" loading="lazy" src={t.images[0]} alt={`${t.name} template preview`} />
       <div className="tpl-i">
         <h3>{t.name}</h3>
         <p className="tsub">{t.sub}</p>
@@ -29,7 +28,7 @@ export function ArticleCard({ a }: { a: ArticleCardData }) {
     <Link className="acard rv" data-cur="Read" href={`/articles/${a.slug}`}>
       <div className="im">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img decoding="async" loading="lazy" src={img(a.cover)} alt="" />
+        <img decoding="async" loading="lazy" src={a.cover} alt="" />
       </div>
       <div className="meta"><span className="c">{a.category}</span><span>{a.dateText}</span><span>{a.read} min read</span></div>
       <h3>{a.title}</h3>

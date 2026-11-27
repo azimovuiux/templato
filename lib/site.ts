@@ -1,15 +1,11 @@
+import settings from '@/content/settings.json'
+import { TEMPLATE_GROUPS as GROUPS, ARTICLE_CATEGORIES as CATS } from './options'
+
+/** Site settings. Edited in the admin panel: Site settings (content/settings.json). */
 export const SITE = {
   name: 'Templato',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://templato.cv',
-  description:
-    'Premium Framer templates that look finished on day one and stay easy to edit. Templates and a one-day launch service.',
-  email: 'maxmudazimov001@gmail.com',
-  framerProfile: 'https://www.framer.com/@mirjalol-tilavoff/',
-  social: [
-    { label: 'Framer', href: 'https://www.framer.com/@mirjalol-tilavoff/' },
-    { label: 'Instagram', href: '#' },
-    { label: 'Telegram', href: '#' },
-  ],
+  ...settings,
 }
 
 export type NavKey = 'home' | 'templates' | 'launch' | 'articles' | 'contact'
@@ -22,4 +18,13 @@ export const NAV: { key: NavKey; label: string; href: string }[] = [
   { key: 'articles', label: 'Articles', href: '/articles' },
 ]
 
-export const img = (name: string) => `/img/${name}.webp`
+/** Catalog filters: [value, label], "all" first */
+export const TEMPLATE_GROUPS: [string, string][] = [['all', 'All'], ...GROUPS.map((g): [string, string] => [g.value, g.label])]
+export const ARTICLE_CATEGORIES = ['All', ...CATS]
+
+export const pageCount = (t: { pageCount: number | null; pages: string[] }) => t.pageCount ?? t.pages.length
+export const pagesLabel = (t: { pageCount: number | null; pages: string[]; unit: string }) => {
+  const n = pageCount(t)
+  if (!n) return ''
+  return `${n} ${t.unit === 'sections' ? 'sections' : n === 1 ? 'page' : 'pages'}`
+}

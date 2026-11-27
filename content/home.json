@@ -1,0 +1,122 @@
+{
+  "hero": {
+    "line1": "Launch",
+    "line2": "Ready",
+    "sup": "('26)",
+    "lead": "Premium Framer templates that look finished on day one and stay easy to edit, so you launch faster.",
+    "note": "For designers, studios and founders who ship on Framer",
+    "image": "/img/home/hero/image.webp",
+    "featured": "alyssa",
+    "justReleased": "maverini",
+    "thumbs": [
+      "/img/home/hero/thumbs/0.webp",
+      "/img/home/hero/thumbs/1.webp",
+      "/img/home/hero/thumbs/2.webp",
+      "/img/home/hero/thumbs/3.webp"
+    ],
+    "launchImage": "/img/home/hero/launchImage.webp",
+    "launchValue": "1 day",
+    "launchLabel": "Launch service"
+  },
+  "manifesto": {
+    "text": "We believe a website should feel finished the day you launch it. Every Templato template is designed to look premium, stay easy to edit, and turn first visits into real clients.",
+    "sub": "Framer templates, from first click to live domain.",
+    "subMuted": "Made for people who ship."
+  },
+  "bento": {
+    "title": "Made for the people who build on Framer",
+    "text": "Duplicate a template, drop in your content and publish. Everything you need is already set up.",
+    "avatars": [
+      "/img/home/bento/avatars/0.webp",
+      "/img/home/bento/avatars/1.webp",
+      "/img/home/bento/avatars/2.webp",
+      "/img/home/bento/avatars/3.webp",
+      "/img/home/bento/avatars/4.webp"
+    ],
+    "image": "/img/home/bento/image.webp",
+    "highlightLabel": "Framer trending",
+    "highlightValue": "#1",
+    "highlightText": "Our Louver template reached first place on Framer's trending list.",
+    "launchValue": "1 day",
+    "launchText": "Send your content, we set up the template and connect your domain.",
+    "featuresTitle": "What you get with our templates",
+    "features": [
+      {
+        "icon": "database",
+        "title": "CMS collections",
+        "text": "Projects, products and articles you update in one place."
+      },
+      {
+        "icon": "phone",
+        "title": "Responsive layouts",
+        "text": "Pages laid out for desktop, tablet and phone."
+      },
+      {
+        "icon": "search",
+        "title": "SEO settings",
+        "text": "Titles, descriptions and sharing images ready to fill."
+      },
+      {
+        "icon": "sparkles",
+        "title": "Smooth motion",
+        "text": "Calm animations that run on the live site."
+      }
+    ]
+  },
+  "services": {
+    "title": "Pick a template.\nLaunch this week.",
+    "text": "More than a template shop. We design, build and launch Framer websites, and we keep every template simple enough to make your own in an afternoon.",
+    "categories": [
+      "Portfolio",
+      "Agency",
+      "E‑commerce",
+      "AI & SaaS"
+    ],
+    "items": [
+      {
+        "title": "Framer Templates",
+        "short": "Polished templates for portfolios, agencies, stores and AI products.",
+        "text": "Duplicate it, drop in your content and publish. Every template comes with its pages designed for phone and tablet.",
+        "pics": [
+          "/img/home/services/items/0/pics/0.webp",
+          "/img/home/services/items/0/pics/1.webp",
+          "/img/home/services/items/0/pics/2.webp"
+        ],
+        "href": "/templates",
+        "link": "See all templates"
+      },
+      {
+        "title": "Launch in 1 Day",
+        "short": "Send your content, we set up the template and connect your domain.",
+        "text": "Texts, photos and logo are all we need. We fill the template, check every breakpoint and put your site live within one day.",
+        "pics": [
+          "/img/home/services/items/1/pics/0.webp",
+          "/img/home/services/items/1/pics/1.webp",
+          "/img/home/services/items/1/pics/2.webp"
+        ],
+        "href": "/launch",
+        "link": "How it works"
+      },
+      {
+        "title": "Custom Framer Sites",
+        "short": "A website designed and built by our studio in Framer.",
+        "text": "When a template is not enough, our team designs and develops a site around your brand, ready for your team to edit.",
+        "pics": [
+          "/img/home/services/items/2/pics/0.webp",
+          "/img/home/services/items/2/pics/1.webp",
+          "/img/home/services/items/2/pics/2.webp"
+        ],
+        "href": "/contact",
+        "link": "Talk to us"
+      }
+    ]
+  },
+  "featured": [
+    "maverini",
+    "sundra",
+    "operand",
+    "caldren",
+    "ondine",
+    "vigilai"
+  ]
+}

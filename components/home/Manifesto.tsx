@@ -1,11 +1,9 @@
 'use client'
 import { useEffect, useRef } from 'react'
 
-const TEXT =
-  'We believe a website should feel finished the day you launch it. Every Templato template is designed to look premium, stay easy to edit, and turn first visits into real clients.'
 
 /** Statement whose words light up one by one as you scroll */
-export function Manifesto() {
+export function Manifesto({ text, sub, subMuted }: { text: string; sub: string; subMuted: string }) {
   const ref = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     const p = ref.current!, words = [...p.children] as HTMLElement[]
@@ -23,13 +21,13 @@ export function Manifesto() {
     update()
     addEventListener('scroll', onScroll, { passive: true })
     return () => removeEventListener('scroll', onScroll)
-  }, [])
+  }, [text])
   return (
     <section className="mani">
       <p className="big" ref={ref}>
-        {TEXT.split(' ').map((w, i) => <span key={i}>{w} </span>)}
+        {text.split(/\s+/).map((w, i) => <span key={i}>{w} </span>)}
       </p>
-      <p className="sub rv">Framer templates, from first click to live domain. <em>Made for people who ship.</em></p>
+      {(sub || subMuted) && <p className="sub rv">{sub} {subMuted && <em>{subMuted}</em>}</p>}
     </section>
   )
 }
