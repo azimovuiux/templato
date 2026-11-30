@@ -1,0 +1,16 @@
+# Used only when the web server's document root is the repository folder itself
+# (better: point the document root to public/, see README.md).
+# Sends every request into public/ and keeps code, config and the database seed private.
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^(src|database|\.git)(/|$) - [F,L]
+  RewriteRule ^(config\.php|config\.example\.php|composer\.(json|lock)|README\.md|CONTENT\.md|CLAUDE\.md|AGENTS\.md)$ - [F,L]
+  RewriteCond %{REQUEST_URI} !^/public/
+  RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<FilesMatch "^(config\.php|\.env.*)$">
+  Require all denied
+</FilesMatch>

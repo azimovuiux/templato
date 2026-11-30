@@ -1,0 +1,840 @@
+{
+  "templates": [
+    {
+      "slug": "alyssa",
+      "name": "Alyssa",
+      "sort_order": 10,
+      "data": {
+        "sub": "Calm, minimal business template",
+        "group": "agency",
+        "cat": "Business",
+        "agent": true,
+        "url": "https://www.framer.com/@mirjalol-tilavoff/",
+        "live": "https://alyssapro.framer.website/",
+        "images": [
+          "/img/templates/alyssa/images/0.webp",
+          "/img/templates/alyssa/images/1.webp",
+          "/img/templates/alyssa/images/2.webp",
+          "/img/templates/alyssa/images/3.webp"
+        ],
+        "best": "Teams that want a calm, centred site with plenty of space, where the message reads clearly and nothing competes for attention.",
+        "description": [
+          "Alyssa is our calm, minimal business template. Generous spacing, a centred layout and quiet motion keep the focus on what you say.",
+          "It is available as a Framer Agent template, so you can set it up and change it by talking to the Framer agent."
+        ],
+        "pages": [],
+        "unit": "pages",
+        "videos": [],
+        "pageCount": null
+      }
+    },
+    {
+      "slug": "maverini",
+      "name": "Maverini",
+      "sort_order": 20,
+      "data": {
+        "sub": "Interior Design Studio Template",
+        "group": "space",
+        "cat": "Architecture",
+        "agent": true,
+        "url": "https://www.framer.com/marketplace/templates/maverini/",
+        "images": [
+          "/img/templates/maverini/images/0.webp",
+          "/img/templates/maverini/images/1.webp",
+          "/img/templates/maverini/images/2.webp",
+          "/img/templates/maverini/images/3.webp"
+        ],
+        "best": "Interior architects and design studios that want a calm, animated website to show their projects.",
+        "description": [
+          "Maverini is a ten-page template for interior architects and design studios. Calm layouts and slow, smooth animation let the project photography lead.",
+          "Projects, the gallery and the journal each have their own pages, so the site can grow with the studio. It is also ready as a Framer Agent template."
+        ],
+        "pages": [
+          "Home",
+          "About",
+          "Services",
+          "Work",
+          "Project",
+          "Gallery",
+          "Journal",
+          "Article",
+          "Contact",
+          "404"
+        ],
+        "unit": "pages",
+        "videos": [
+          {
+            "title": "Home page",
+            "src": "/video/templates/maverini/videos/0/src.mp4",
+            "poster": "/img/templates/maverini/videos/0/poster.webp"
+          },
+          {
+            "title": "Project details",
+            "src": "/video/templates/maverini/videos/1/src.mp4",
+            "poster": "/img/templates/maverini/videos/1/poster.webp"
+          }
+        ],
+        "live": "",
+        "pageCount": null
+      }
+    },
+    {
+      "slug": "sundra",
+      "name": "Sundra",
+      "sort_order": 30,
+      "data": {
+        "sub": "Elegant Fashion Ecommerce Template",
+        "group": "shop",
+        "cat": "Fashion",
+        "agent": false,
+        "url": "https://www.framer.com/marketplace/templates/sundra/",
+        "images": [
+          "/img/templates/sundra/images/0.webp",
+          "/img/templates/sundra/images/1.webp",
+          "/img/templates/sundra/images/2.webp",
+          "/img/templates/sundra/images/3.webp"
+        ],
+        "best": "Fashion and jewellery brands that want a polished store with a premium look, running on the Framer CMS or connected to Shopify.",
+        "description": [
+          "Sundra is an elegant store template for fashion and jewellery brands. New arrivals, collections and lookbooks each have a page of their own.",
+          "Run the catalogue on the Framer CMS, or connect it to Shopify when you are ready to sell at scale."
+        ],
+        "pages": [
+          "Home",
+          "New Arrivals",
+          "Products",
+          "Collections",
+          "Lookbooks",
+          "Journal",
+          "Contact",
+          "Branches"
+        ],
+        "unit": "pages",
+        "videos": [
+          {
+            "title": "Home page",
+            "src": "/video/templates/sundra/videos/0/src.mp4",
+            "poster": "/img/templates/sundra/videos/0/poster.webp"
+          }
+        ],
+        "live": "",
+        "pageCount": null
+      }
+    },
+    {
+      "slug": "ondine",
+      "name": "Ondine",
+      "sort_order": 40,
+      "data": {
+        "sub": "A quiet world of modern cosmetics",
+        "group": "shop",
+        "cat": "Beauty",
+        "agent": false,
+        "url": "https://www.framer.com/marketplace/templates/ondine/",
+        "images": [
+          "/img/templates/ondine/images/0.webp",
+          "/img/templates/ondine/images/1.webp",
+          "/img/templates/ondine/images/2.webp",
+          "/img/templates/ondine/images/3.webp"
+        ],
+        "best": "Modern skincare and beauty brands that want a calm, editorial online store.",
+        "description": [
+          "Ondine is an editorial store template for modern skincare and beauty brands. It reads like a quiet magazine and sells like a shop.",
+          "Ingredients, the founder story, reviews and boutiques all have dedicated pages, alongside the collection and product pages."
+        ],
+        "pages": [
+          "Home",
+          "Collection",
+          "Product Detail",
+          "Ingredients",
+          "Founder",
+          "Journal",
+          "Article",
+          "Reviews",
+          "Boutiques",
+          "Contact",
+          "Privacy",
+          "Terms",
+          "404"
+        ],
+        "unit": "pages",
+        "videos": [],
+        "live": "",
+        "pageCount": null
+      }
+    },
+    {
+      "slug": "operand",
+      "name": "Operand",
+      "sort_order": 50,
+      "data": {
+        "sub": "AI Automation Agency Template",
+        "group": "ai",
+        "cat": "AI",
+        "agent": false,
+        "url": "https://www.framer.com/marketplace/templates/operand/",
+        "images": [
+          "/img/templates/operand/images/0.webp",
+          "/img/templates/operand/images/1.webp",
+          "/img/templates/operand/images/2.webp",
+          "/img/templates/operand/images/3.webp"
+        ],
+        "best": "AI automation agencies that sell measurable outcomes and want a blueprint-style site with case studies, pricing and an ROI calculator.",
+        "description": [
+          "Operand is a blueprint-style template for AI automation agencies that sell measurable results.",
+          "Case studies and the journal run on the CMS, and the site includes pricing and an ROI calculator to help visitors see the value quickly."
+        ],
+        "pages": [
+          "Home",
+          "Services",
+          "Work",
+          "Case study",
+          "Pricing",
+          "About",
+          "Contact",
+          "Journal",
+          "Journal post",
+          "404"
+        ],
+        "unit": "pages",
+        "videos": [],
+        "live": "",
+        "pageCount": null
+      }
+    },
+    {
+      "slug": "vigilai",
+      "name": "VigilAI",
+      "sort_order": 60,
+      "data": {
+        "sub": "AI Automation Agency",
+        "group": "ai",
+        "cat": "AI",
+        "agent": false,
+        "url": "https://www.framer.com/marketplace/templates/vigilai/",
+        "images": [
+          "/img/templates/vigilai/images/0.webp",
+          "/img/templates/vigilai/images/1.webp",
+          "/img/templates/vigilai/images/2.webp",
+          "/img/templates/vigilai/images/3.webp"
+        ],
+        "best": "AI automation agencies and ops studios that want a distinctive site instead of a generic SaaS look.",
+        "description": [
+          "VigilAI is a twelve-page template for AI automation agencies and ops studios that want to stand apart from the usual SaaS look.",
+          "It includes a mission-control style dashboard, a deployment timeline, a before and after comparison, case studies, an ROI calculator, pricing and an audit booking form."
+        ],
+        "pages": [],
+        "pageCount": 12,
+        "unit": "pages",
+        "videos": [],
+        "live": ""
+      }
+    },
+    {
+      "slug": "caldren",
+      "name": "Caldren",
+      "sort_order": 70,
+      "data": {
+        "sub": "Luxury Real Estate Company",
+        "group": "space",
+        "cat": "Real Estate",
+        "agent": false,
+        "url": "https://www.framer.com/marketplace/templates/caldren/",
+        "images": [
+          "/img/templates/caldren/images/0.webp",
+          "/img/templates/caldren/images/1.webp",
+          "/img/templates/caldren/images/2.webp",
+          "/img/templates/caldren/images/3.webp"
+        ],
+        "best": "Real estate agencies, developers and independent brokers who want a luxury property site with listings, filters and lead capture.",
+        "description": [
+          "Caldren is a luxury real estate template for agencies, developers and independent brokers.",
+          "Properties, developments and locations each have list and detail pages, with filters for listings and forms that capture leads."
+        ],
+        "pages": [
+          "Home",
+          "Properties",
+          "Property Detail",
+          "Developments",
+          "Development Detail",
+          "Locations",
+          "Journal",
+          "Journal Article",
+          "About",
+          "Contact",
+          "404"
+        ],
+        "unit": "pages",
+        "videos": [],
+        "live": "",
+        "pageCount": null
+      }
+    },
+    {
+      "slug": "tillmorn",
+      "name": "Tillmorn",
+      "sort_order": 80,
+      "data": {
+        "sub": "AI SDR & Sales Agent Template",
+        "group": "ai",
+        "cat": "SaaS",
+        "agent": false,
+        "url": "https://www.framer.com/marketplace/templates/tillmorn/",
+        "images": [
+          "/img/templates/tillmorn/images/0.webp",
+          "/img/templates/tillmorn/images/1.webp",
+          "/img/templates/tillmorn/images/2.webp",
+          "/img/templates/tillmorn/images/3.webp"
+        ],
+        "best": "AI sales agent makers, AI SDR builders and B2B SaaS startups that want an animated, motion-rich marketing site.",
+        "description": [
+          "Tillmorn is a bright, motion-rich template for AI sales agents and B2B SaaS startups.",
+          "Its fourteen sections cover the full story, from how it works and integrations to an ROI view, pricing, FAQ and a waitlist for launch day."
+        ],
+        "pages": [
+          "Hero",
+          "How it works",
+          "Overnight",
+          "Features",
+          "Compare",
+          "Integrations",
+          "ROI",
+          "Proof",
+          "Stories",
+          "Pricing",
+          "FAQ",
+          "Waitlist",
+          "CTA",
+          "Footer"
+        ],
+        "unit": "sections",
+        "videos": [],
+        "live": "",
+        "pageCount": null
+      }
+    },
+    {
+      "slug": "ombrine",
+      "name": "Ombrine",
+      "sort_order": 90,
+      "data": {
+        "sub": "Luxury fashion store",
+        "group": "shop",
+        "cat": "Fashion",
+        "agent": true,
+        "url": "https://www.framer.com/marketplace/templates/ombrine/",
+        "images": [
+          "/img/templates/ombrine/images/0.webp",
+          "/img/templates/ombrine/images/1.webp",
+          "/img/templates/ombrine/images/2.webp",
+          "/img/templates/ombrine/images/3.webp"
+        ],
+        "best": "Luxury fashion labels that sell looks and single pieces through a Shopify store, with checkout handled by Shopify.",
+        "description": [
+          "Ombrine is a luxury fashion store template. Shoppers browse complete looks or single pieces, and checkout is handled by Shopify.",
+          "Twelve pages include the atelier story, store locations, a journal and a template guide. It is also ready as a Framer Agent template."
+        ],
+        "pages": [
+          "Home",
+          "Collection",
+          "Product",
+          "Looks",
+          "Look Detail",
+          "Atelier",
+          "Journal",
+          "Article",
+          "Stores",
+          "Legal",
+          "404",
+          "Template Guide"
+        ],
+        "unit": "pages",
+        "videos": [],
+        "live": "",
+        "pageCount": null
+      }
+    },
+    {
+      "slug": "plumo-cosmetics",
+      "name": "Plumo Cosmetics",
+      "sort_order": 100,
+      "data": {
+        "sub": "Skincare & Makeup Store Template",
+        "group": "shop",
+        "cat": "Beauty",
+        "agent": false,
+        "url": "https://www.framer.com/marketplace/templates/plumo-cosmetics/",
+        "images": [
+          "/img/templates/plumo-cosmetics/images/0.webp",
+          "/img/templates/plumo-cosmetics/images/1.webp",
+          "/img/templates/plumo-cosmetics/images/2.webp",
+          "/img/templates/plumo-cosmetics/images/3.webp"
+        ],
+        "best": "Skincare, makeup, lip and cheek, body care and indie beauty brands that sell online.",
+        "description": [
+          "Plumo Cosmetics is a store template for skincare, makeup and indie beauty brands.",
+          "It has thirteen pages plus a bag drawer, a shade picker and a mobile menu, so shoppers can find the right product quickly."
+        ],
+        "pages": [],
+        "pageCount": 13,
+        "unit": "pages",
+        "videos": [],
+        "live": ""
+      }
+    },
+    {
+      "slug": "lacquer",
+      "name": "Lacquer",
+      "sort_order": 110,
+      "data": {
+        "sub": "Premium template for design teams",
+        "group": "agency",
+        "cat": "Agency",
+        "agent": false,
+        "url": "https://www.framer.com/marketplace/templates/lacquer/",
+        "images": [
+          "/img/templates/lacquer/images/0.webp",
+          "/img/templates/lacquer/images/1.webp",
+          "/img/templates/lacquer/images/2.webp",
+          "/img/templates/lacquer/images/3.webp"
+        ],
+        "best": "Design studios, branding and web agencies, freelancers and creative teams that want their best work up front.",
+        "description": [
+          "Lacquer is a premium portfolio template for design studios, agencies and freelancers.",
+          "Work, services and the studio each have their own pages, and there is even a page for selling your own templates or products."
+        ],
+        "pages": [
+          "Home",
+          "Work",
+          "Work detail",
+          "Templates",
+          "Services",
+          "Service detail",
+          "Studio",
+          "Contact",
+          "404",
+          "Loader"
+        ],
+        "unit": "pages",
+        "videos": [],
+        "live": "",
+        "pageCount": null
+      }
+    },
+    {
+      "slug": "nootsius",
+      "name": "Nootsius",
+      "sort_order": 120,
+      "data": {
+        "sub": "Studio Portfolio Template",
+        "group": "agency",
+        "cat": "Agency",
+        "agent": false,
+        "url": "https://www.framer.com/marketplace/templates/nootsius/",
+        "images": [
+          "/img/templates/nootsius/images/0.webp",
+          "/img/templates/nootsius/images/1.webp",
+          "/img/templates/nootsius/images/2.webp",
+          "/img/templates/nootsius/images/3.webp"
+        ],
+        "best": "Design studios, agencies and creative teams that want to show their work.",
+        "description": [
+          "Nootsius is a twelve-page portfolio template for design studios, agencies and creative teams.",
+          "It is built to put your projects first, with room to tell the story behind each one."
+        ],
+        "pages": [],
+        "pageCount": 12,
+        "unit": "pages",
+        "videos": [],
+        "live": ""
+      }
+    },
+    {
+      "slug": "aleia",
+      "name": "Aleia",
+      "sort_order": 130,
+      "data": {
+        "sub": "AI consulting & strategy template",
+        "group": "agency",
+        "cat": "Services",
+        "agent": false,
+        "url": "https://www.framer.com/marketplace/templates/aleia/",
+        "images": [
+          "/img/templates/aleia/images/0.webp",
+          "/img/templates/aleia/images/1.webp",
+          "/img/templates/aleia/images/2.webp",
+          "/img/templates/aleia/images/3.webp"
+        ],
+        "best": "Consultancies and agencies offering AI, strategy, data, automation or B2B tech services.",
+        "description": [
+          "Aleia is a template for consultancies that offer AI, strategy, data or automation services.",
+          "Seven focused pages cover the essentials, including an insights section with article pages for sharing your thinking."
+        ],
+        "pages": [
+          "Home",
+          "About",
+          "Services",
+          "Insights",
+          "Article",
+          "Contact",
+          "404"
+        ],
+        "unit": "pages",
+        "videos": [],
+        "live": "",
+        "pageCount": null
+      }
+    },
+    {
+      "slug": "nexroom-3d",
+      "name": "Nexroom 3D",
+      "sort_order": 140,
+      "data": {
+        "sub": "3D Room Portfolio Template",
+        "group": "portfolio",
+        "cat": "Portfolio",
+        "agent": true,
+        "url": "https://www.framer.com/marketplace/templates/nexroom-3d/",
+        "images": [
+          "/img/templates/nexroom-3d/images/0.webp",
+          "/img/templates/nexroom-3d/images/1.webp",
+          "/img/templates/nexroom-3d/images/2.webp",
+          "/img/templates/nexroom-3d/images/3.webp"
+        ],
+        "best": "Designers, photographers and studios who want their portfolio to be remembered.",
+        "description": [
+          "Nexroom 3D is a portfolio template built around a 3D room, for designers, photographers and studios.",
+          "Nine pages include work, project, gallery and blog pages. It is also ready as a Framer Agent template."
+        ],
+        "pages": [
+          "Home",
+          "Work",
+          "Project",
+          "About",
+          "Gallery",
+          "Blog",
+          "Post",
+          "Contact",
+          "404"
+        ],
+        "unit": "pages",
+        "videos": [],
+        "live": "",
+        "pageCount": null
+      }
+    },
+    {
+      "slug": "glassypage",
+      "name": "GlassyPage",
+      "sort_order": 150,
+      "data": {
+        "sub": "Liquid glass cursor coming soon",
+        "group": "launch",
+        "cat": "Coming soon",
+        "agent": false,
+        "url": "https://www.framer.com/marketplace/templates/glassypage/",
+        "images": [
+          "/img/templates/glassypage/images/0.webp",
+          "/img/templates/glassypage/images/1.webp",
+          "/img/templates/glassypage/images/2.webp"
+        ],
+        "best": "Teams announcing an upcoming launch or event who need one striking page before the full site.",
+        "description": [
+          "GlassyPage is a one-page coming soon template with a liquid glass cursor effect.",
+          "Use it to announce a launch or an event while the full site is still being built."
+        ],
+        "pages": [
+          "Coming soon"
+        ],
+        "pageCount": 1,
+        "unit": "pages",
+        "videos": [],
+        "live": ""
+      }
+    }
+  ],
+  "articles": [
+    {
+      "slug": "choose-the-right-framer-template",
+      "title": "Choosing the right Framer template for your business",
+      "category": "Business",
+      "date": "2026-11-18",
+      "data": {
+        "excerpt": "Look past the hero. Five questions that tell you whether a template will still fit in six months.",
+        "cover": "/img/articles/choose-the-right-framer-template/cover.webp",
+        "body": "Template galleries are full of beautiful first screens. The hero is what makes you click, but it is the rest of the site that you will live with. Before you choose, run through these questions.\n\n## Does it have the pages you need?\n\nList the pages your business really needs today: maybe home, services, work, an about page and contact. Then compare that list with the template. Adding a page that matches the existing design is easy. Building a complex one from nothing, like a property listing with filters or a store with collections, is not.\n\n## Is the content managed in the CMS?\n\nIf you publish projects, products, articles or team members, they should live in CMS collections. That way you add a new item once and it appears everywhere it should. A template that hard-codes every card will slow you down the moment you grow.\n\n## Can your content fill the layout?\n\nSome designs need large, perfect photography in every section. If you do not have those images, the site will look empty. Pick a layout that works with the content you already have, or plan the photo shoot before you buy.\n\n## How does it feel on a phone?\n\nOpen the live preview on your phone, not just in a narrow browser window. Check the menu, the forms and how the main sections stack. Most of your visitors will see this version first.\n\n## Will it still fit next year?\n\nTrends move quickly. A calm, well-structured design ages better than a loud one. Choose the template whose structure suits your business, then make it yours with colour, type and imagery. Those are the easiest parts to change later.\n"
+      }
+    },
+    {
+      "slug": "framer-cms-basics",
+      "title": "Framer CMS basics: what to set up before you publish",
+      "category": "Framer",
+      "date": "2026-11-10",
+      "data": {
+        "excerpt": "Collections, fields and detail pages explained in plain words, with a checklist for template buyers.",
+        "cover": "/img/articles/framer-cms-basics/cover.webp",
+        "body": "The CMS is the part of a Framer site that keeps repeating content organised. Projects, products, articles and team members are all good candidates. If you bought a template, the collections already exist. Your job is to understand them well enough to fill them properly.\n\n## Collections and fields\n\nA collection is a list of items of the same kind, such as Articles. Each item has fields: a title, a slug, an image, a date, a rich text body. The design on the page reads these fields, so a new item automatically looks like the others.\n\n## Detail pages\n\nMany collections have a detail page, for example one page layout that shows any article. The slug field decides its address, so keep slugs short, lowercase and readable. Changing a slug later changes the link, so settle it before you share pages.\n\n## A checklist before you publish\n\n- Delete the sample items you are not going to replace.\n- Fill every field the design uses, including images and short descriptions.\n- Check that list pages sort the way you expect, usually newest first.\n- Open a few detail pages and read them on a phone.\n- Add SEO titles and descriptions for the detail page template.\n\n## Keep it lean\n\nIt is tempting to add fields for everything. Fewer fields that you always fill are better than many that stay empty. If the template uses a field you never need, remove it from the design first, then from the collection.\n"
+      }
+    },
+    {
+      "slug": "launch-a-framer-template-in-a-day",
+      "title": "How to launch a Framer template in one day",
+      "category": "Guides",
+      "date": "2026-11-24",
+      "data": {
+        "excerpt": "A realistic plan for going from a fresh duplicate to a live domain before the day is over.",
+        "cover": "/img/articles/launch-a-framer-template-in-a-day/cover.webp",
+        "body": "A template saves you the design work, but it does not launch itself. The difference between a site that goes live today and one that sits half-finished for a month is almost always preparation, not skill. Here is the order we follow when we launch a template for a client in a single day.\n\n## Get your content ready first\n\nMost delays come from waiting on text and photos. Before you open Framer, collect everything in one folder: your logo as SVG or PNG, the headline and short paragraphs for each page, your contact details and the images you want to use. If something is not ready, write a short placeholder you can live with. A clear sentence today is better than a perfect one next week.\n\n## Duplicate, then replace from the top down\n\nDuplicate the template into your workspace and start with the home page. Swap the logo, then work down section by section. Replace text before images, because text decides how much space each block needs. When a section does not fit your business, delete it instead of forcing your content into it.\n\n- Update the colours and fonts in the styles panel, not one element at a time.\n- Fill the CMS collections with real items before you touch the pages that list them.\n- Keep image sizes close to the originals so layouts stay balanced.\n\n## Check every breakpoint\n\nSwitch between desktop, tablet and phone and read every page. Look for headlines that wrap badly, buttons that drop to a second line and images that crop faces. These small fixes take minutes and are what make a site feel finished.\n\n## Connect the domain and publish\n\nAdd your custom domain in the site settings and follow the DNS records Framer shows you. While the domain connects, fill in the page titles, descriptions and the social sharing image. Then publish, open the live site on your phone and click every link once.\n\n## Ship, then improve\n\nA launched site can be improved every week. An unlaunched one helps nobody. Put it live, share it, and keep a short list of what to polish next. If you would rather hand the whole day to us, our one-day launch service does exactly this.\n"
+      }
+    },
+    {
+      "slug": "make-a-template-your-brand",
+      "title": "Making a template feel like your brand",
+      "category": "Guides",
+      "date": "2026-10-20",
+      "data": {
+        "excerpt": "Three changes that turn a recognisable template into a site that looks like it was made for you.",
+        "cover": "/img/articles/make-a-template-your-brand/cover.webp",
+        "body": "Visitors rarely notice that a site started as a template. What they notice is when it does not feel like the business behind it. Three areas do most of the work of making a template yours.\n\n## Type\n\nFonts carry more personality than any other choice. Start by changing the heading font to one that matches your tone: geometric and modern, warm and humanist, or classic and editorial. Keep the body font simple and readable. Two families are plenty, and one is often enough.\n\n## Colour\n\nChoose one main colour, one supporting neutral and one accent you use sparingly for buttons and links. Apply them through the shared styles so every page updates together. Check contrast on light and dark backgrounds, especially for small text.\n\n## Imagery\n\nPhotos decide whether a site feels real. Use your own work, your own team and your own space wherever you can. If you use stock images, pick a consistent style: same light, same colour treatment, same distance from the subject. Consistency makes even stock feel intentional.\n\n## Then stop\n\nResist redesigning every section. The template's spacing, grid and motion were tuned to work together. Change the things that express your brand and leave the structure alone. That is how you keep the polish you paid for while making the site unmistakably yours.\n"
+      }
+    },
+    {
+      "slug": "seo-checklist-new-framer-site",
+      "title": "An SEO checklist for a new Framer site",
+      "category": "SEO",
+      "date": "2026-11-03",
+      "data": {
+        "excerpt": "The settings that matter on launch day, and the ones you can safely leave for later.",
+        "cover": "/img/articles/seo-checklist-new-framer-site/cover.webp",
+        "body": "Search engines reward sites that are clear, fast and honest about what they offer. You do not need a specialist to get the basics right on day one. Work through this list before and right after you publish.\n\n## Before you publish\n\n- Give every page its own title and description. Write them for people, not for keywords.\n- Use one main heading per page, and let the section headings follow in order.\n- Add alt text to images that carry meaning. Decorative images can stay empty.\n- Upload a social sharing image so links look good when people share them.\n- Set a favicon that is readable at small sizes.\n\n## Keep pages light\n\nLarge images are the most common reason a site feels slow. Export photos at the size they are shown, not the size your camera saved them. Remove sections and effects you are not using. A lighter page loads faster on phones, and speed is part of how search engines judge quality.\n\n## After you publish\n\nConnect your site to Google Search Console and submit your sitemap. Check that your main pages are indexed over the following days. Search for your brand name and see how your result reads, then adjust titles and descriptions that look cut off.\n\n## What can wait\n\nAdvanced schema, long keyword lists and dozens of landing pages can come later. A clear site with useful content will do more for you in the first months than any trick. Publish articles that answer real questions your customers ask, like the one you are reading now.\n"
+      }
+    },
+    {
+      "slug": "template-or-custom-site",
+      "title": "Template or custom site? How to decide",
+      "category": "Business",
+      "date": "2026-10-27",
+      "data": {
+        "excerpt": "When a template is the smart move, when it is not, and the middle path most teams overlook.",
+        "cover": "/img/articles/template-or-custom-site/cover.webp",
+        "body": "Every new website starts with the same question: do we start from a template or design from scratch? Both are good answers in the right situation. The trick is to be honest about which situation you are in.\n\n## When a template is the right call\n\nIf you need to launch soon, your budget is limited, or your business fits a common shape, a template wins. You get a tested layout, working breakpoints and motion that would take weeks to design. You spend your energy on content, which is what visitors actually read.\n\n## When you need something custom\n\nGo custom when your product needs flows no template has, when your brand depends on a very specific visual language, or when the site is a core part of the product itself. In those cases, adapting a template can cost more than starting clean.\n\n## The middle path\n\nMany teams start with a template, launch quickly and learn what visitors really need. Six months later they invest in custom pages where it matters most, often the home page and one key landing page, and keep the rest. You get speed now and craft later.\n\n## Questions to ask yourself\n\n- How soon must the site be live?\n- Which pages truly need to be unique?\n- Who will update the site after launch?\n- What happens to the business if the launch slips by a month?\n\nIf the answers point both ways, start with a template. You can always grow into a custom site. You cannot get back the months spent waiting for one.\n"
+      }
+    }
+  ],
+  "pages": {
+    "home": {
+      "hero": {
+        "line1": "Launch",
+        "line2": "Ready",
+        "sup": "('26)",
+        "lead": "Premium Framer templates that look finished on day one and stay easy to edit, so you launch faster.",
+        "note": "For designers, studios and founders who ship on Framer",
+        "image": "/img/home/hero/image.webp",
+        "featured": "alyssa",
+        "justReleased": "maverini",
+        "thumbs": [
+          "/img/home/hero/thumbs/0.webp",
+          "/img/home/hero/thumbs/1.webp",
+          "/img/home/hero/thumbs/2.webp",
+          "/img/home/hero/thumbs/3.webp"
+        ],
+        "launchImage": "/img/home/hero/launchImage.webp",
+        "launchValue": "1 day",
+        "launchLabel": "Launch service"
+      },
+      "manifesto": {
+        "text": "We believe a website should feel finished the day you launch it. Every Templato template is designed to look premium, stay easy to edit, and turn first visits into real clients.",
+        "sub": "Framer templates, from first click to live domain.",
+        "subMuted": "Made for people who ship."
+      },
+      "bento": {
+        "title": "Made for the people who build on Framer",
+        "text": "Duplicate a template, drop in your content and publish. Everything you need is already set up.",
+        "avatars": [
+          "/img/home/bento/avatars/0.webp",
+          "/img/home/bento/avatars/1.webp",
+          "/img/home/bento/avatars/2.webp",
+          "/img/home/bento/avatars/3.webp",
+          "/img/home/bento/avatars/4.webp"
+        ],
+        "image": "/img/home/bento/image.webp",
+        "highlightLabel": "Framer trending",
+        "highlightValue": "#1",
+        "highlightText": "Our Louver template reached first place on Framer's trending list.",
+        "launchValue": "1 day",
+        "launchText": "Send your content, we set up the template and connect your domain.",
+        "featuresTitle": "What you get with our templates",
+        "features": [
+          {
+            "icon": "database",
+            "title": "CMS collections",
+            "text": "Projects, products and articles you update in one place."
+          },
+          {
+            "icon": "phone",
+            "title": "Responsive layouts",
+            "text": "Pages laid out for desktop, tablet and phone."
+          },
+          {
+            "icon": "search",
+            "title": "SEO settings",
+            "text": "Titles, descriptions and sharing images ready to fill."
+          },
+          {
+            "icon": "sparkles",
+            "title": "Smooth motion",
+            "text": "Calm animations that run on the live site."
+          }
+        ]
+      },
+      "services": {
+        "title": "Pick a template.\nLaunch this week.",
+        "text": "More than a template shop. We design, build and launch Framer websites, and we keep every template simple enough to make your own in an afternoon.",
+        "categories": [
+          "Portfolio",
+          "Agency",
+          "E‑commerce",
+          "AI & SaaS"
+        ],
+        "items": [
+          {
+            "title": "Framer Templates",
+            "short": "Polished templates for portfolios, agencies, stores and AI products.",
+            "text": "Duplicate it, drop in your content and publish. Every template comes with its pages designed for phone and tablet.",
+            "pics": [
+              "/img/home/services/items/0/pics/0.webp",
+              "/img/home/services/items/0/pics/1.webp",
+              "/img/home/services/items/0/pics/2.webp"
+            ],
+            "href": "/templates",
+            "link": "See all templates"
+          },
+          {
+            "title": "Launch in 1 Day",
+            "short": "Send your content, we set up the template and connect your domain.",
+            "text": "Texts, photos and logo are all we need. We fill the template, check every breakpoint and put your site live within one day.",
+            "pics": [
+              "/img/home/services/items/1/pics/0.webp",
+              "/img/home/services/items/1/pics/1.webp",
+              "/img/home/services/items/1/pics/2.webp"
+            ],
+            "href": "/launch",
+            "link": "How it works"
+          },
+          {
+            "title": "Custom Framer Sites",
+            "short": "A website designed and built by our studio in Framer.",
+            "text": "When a template is not enough, our team designs and develops a site around your brand, ready for your team to edit.",
+            "pics": [
+              "/img/home/services/items/2/pics/0.webp",
+              "/img/home/services/items/2/pics/1.webp",
+              "/img/home/services/items/2/pics/2.webp"
+            ],
+            "href": "/contact",
+            "link": "Talk to us"
+          }
+        ]
+      },
+      "featured": [
+        "maverini",
+        "sundra",
+        "operand",
+        "caldren",
+        "ondine",
+        "vigilai"
+      ]
+    },
+    "launch": {
+      "lead": "Send us your content. We set up your template, connect your domain and put your site live within one day.",
+      "stepsTitle": "How it works",
+      "stepsText": "Four simple steps. You focus on your content, we handle the rest.",
+      "steps": [
+        {
+          "icon": "template",
+          "title": "Pick a template",
+          "text": "Choose any Templato template. Not sure which one fits? We help you decide.",
+          "chips": [],
+          "linkHref": "/templates",
+          "linkLabel": "Browse templates"
+        },
+        {
+          "icon": "upload",
+          "title": "Send your content",
+          "text": "Put everything in one folder and send it over.",
+          "chips": [
+            "Logo",
+            "Text for each page",
+            "Photos",
+            "Domain access",
+            "Contact links"
+          ]
+        },
+        {
+          "icon": "wand",
+          "title": "We set it up",
+          "text": "We fill every page, match your colours and fonts, and check it on every screen.",
+          "chips": [
+            "Phone",
+            "Tablet",
+            "Desktop"
+          ]
+        },
+        {
+          "icon": "globe",
+          "title": "You go live",
+          "text": "We connect your domain and publish. Your site is ready to share.",
+          "chips": [
+            "Domain connected",
+            "Page titles and descriptions",
+            "Sharing image"
+          ]
+        }
+      ],
+      "faqTitle": "Questions",
+      "faqIntro": "What to expect from the one-day launch.",
+      "faq": [
+        {
+          "q": "How fast is one day?",
+          "a": "Your site goes live within one day once we have all your content and access to your domain."
+        },
+        {
+          "q": "What does it cost?",
+          "a": "It depends on the template and how much content you have. Send us a message and we reply with a clear quote."
+        },
+        {
+          "q": "Can I edit the site afterwards?",
+          "a": "Yes. It is your Framer project, so you can change text, images and pages whenever you like."
+        },
+        {
+          "q": "Do I need a Framer plan?",
+          "a": "Publishing on your own domain needs a paid Framer site plan. We tell you which plan fits your site."
+        }
+      ],
+      "ctaTitle": "Ready when your content is.",
+      "ctaText": "Tell us which template you picked and what you need. We take it from there."
+    },
+    "settings": {
+      "description": "Premium Framer templates that look finished on day one and stay easy to edit. Templates and a one-day launch service.",
+      "email": "maxmudazimov001@gmail.com",
+      "framerProfile": "https://www.framer.com/@mirjalol-tilavoff/",
+      "social": [
+        {
+          "label": "Framer",
+          "href": "https://www.framer.com/@mirjalol-tilavoff/"
+        }
+      ],
+      "contactLead": "Tell us about your project, a template setup or a one-day launch.",
+      "contactTopics": [
+        "Template setup",
+        "1-day launch",
+        "Custom site",
+        "Something else"
+      ],
+      "contactSteps": [
+        "We read your message and the template you picked",
+        "We reply with questions or a clear quote",
+        "We agree on the plan and start"
+      ]
+    }
+  }
+}

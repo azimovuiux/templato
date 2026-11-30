@@ -1,91 +1,73 @@
-# Kontent bo'yicha qo'llanma (admin panel)
+# Admin panel bo'yicha qo'llanma
 
-Saytdagi template'lar, maqolalar, bosh sahifa va Launch sahifasi matnlari, sayt sozlamalari **admin panel** orqali tahrirlanadi. Admin panel ochiq kodli [Keystatic](https://keystatic.com) asosida qurilgan. Ma'lumotlar bazasi yo'q: hamma narsa shu repodagi fayllarda saqlanadi.
+Saytdagi barcha kontent **https://templato.cv/admin** orqali boshqariladi. O'zgarishlar saqlangan zahoti saytda ko'rinadi: build yoki deploy kutish shart emas.
 
-- **Kompyuterda:** `npm run dev` → **http://localhost:3000/keystatic**. Saqlaganingizda fayllar kompyuteringizda o'zgaradi. Keyin ularni GitHub'ga yuklaysiz.
-- **Saytning o'zida:** **https://templato.cv/keystatic** (GitHub rejimi sozlangandan keyin, README.md ga qarang). GitHub akkaunt bilan kirasiz. Har bir "Save" GitHub'ga commit bo'ladi, Vercel saytni 1–2 daqiqada yangilaydi.
+Birinchi kirish (admin hisobini yaratish) README.md dagi "Plesk'ga o'rnatish" bo'limida.
 
-Admin menyusi:
+## Bo'limlar
 
-| Bo'lim | Nima tahrirlanadi | Fayl |
-|---|---|---|
-| **Templates** | Barcha template'lar | `content/templates/<slug>.json` |
-| **Articles** | Maqolalar | `content/articles/<slug>.md` |
-| **Home page** | Hero, manifest, bento, xizmatlar, "Latest templates" ro'yxati | `content/home.json` |
-| **Launch page** | Kirish matni, qadamlar, savol-javob, pastki banner | `content/launch.json` |
-| **Site settings** | Email, Framer profili, ijtimoiy tarmoqlar, kontakt sahifasi matnlari | `content/settings.json` |
-
-Yuklangan rasmlar `public/img/...` ga, videolar `public/video/...` ga avtomatik joylanadi va nomlanadi. Fayl nomlari haqida o'ylash shart emas.
-
----
-
-## 1. Yangi template qo'shish
-
-**Templates → Add**. Maydonlar:
-
-| Maydon | Izoh |
+| Bo'lim | Nima qilinadi |
 |---|---|
-| Name / URL slug | Nom va manzil (`/templates/<slug>`). Slug nomdan avtomatik yasaladi |
-| Order | Katalogdagi o'rni: kichik son oldinda (hozirgilar 10, 20, 30... qilib qo'yilgan, orasiga 15 kabi son bilan qo'shish mumkin) |
-| Subtitle | Qisqa tavsif: kartada va sahifa sarlavhasi ostida |
-| Filter category | Katalog filtri (Agency, AI & SaaS, E‑commerce...) |
-| Badge | Kartadagi toifa yozuvi |
-| Framer Agent template | Belgilansa "Agent template" badge'i chiqadi |
-| Framer Marketplace link / Live preview link | Tugmalar uchun havolalar. Live preview ixtiyoriy |
-| Images | Rasmlar. **Birinchisi muqova.** Tartibni sudrab o'zgartirish mumkin |
-| Best for | Kimga mo'ljallangani, bitta jumla. SEO tavsifi ham shu |
-| Description | Har bir band alohida paragraf |
-| Pages / Page count / Count as | Sahifalar nomlari, yoki faqat soni. Bir sahifali template uchun "Sections" |
-| Videos | Video fayl (MP4), poster rasm va qisqa yozuv. Bo'sh bo'lsa "Videos" bo'limi chiqmaydi |
+| **Bosh panel** | Template, maqola va o'qilmagan xabarlar soni, so'nggi xabarlar, tezkor tugmalar |
+| **Template'lar** | Template qo'shish, tahrirlash, yashirish, o'chirish |
+| **Maqolalar** | Maqola yozish, tahrirlash, yashirish, o'chirish |
+| **Bosh sahifa** | Hero, manifest, bento, xizmatlar, "Latest templates" ro'yxati |
+| **Launch sahifasi** | Kirish matni, qadamlar, savol-javoblar, pastki banner |
+| **Sozlamalar** | Sayt tavsifi (SEO), kontakt email, Framer profili, ijtimoiy tarmoqlar, kontakt sahifasi matnlari |
+| **Xabarlar** | Kontakt formasidan kelgan xabarlar. Email yetib bormasa ham bu yerda saqlanadi |
+| **Foydalanuvchilar** | Admin'ga kira oladiganlar, yangi foydalanuvchi qo'shish, parolni o'zgartirish |
 
-Template saqlanganda u avtomatik katalogda, filtr sonlarida, nomlar lentasida va sitemap'da paydo bo'ladi. Bosh sahifada ko'rsatish uchun **Home page → "Latest templates" grid** ga qo'shing.
+Majburiy maydonlar `*` bilan belgilangan. Xato bo'lsa, maydon qizil bo'ladi va saqlanmaydi.
 
-**Rasmlar:** WebP, eni 1400–1600 px, sifat 75–80%. Galereya 16:9, kartalar 5:4 nisbatda kesadi, muhim joyi markazda bo'lsin. JPG/PNG ni WebP ga [squoosh.app](https://squoosh.app) da o'girish mumkin.
+## Template qo'shish
 
-**Videolar:** yengil bo'lsin (har biri 5–10 MB dan kam). Ovozsiz qisqa demo uchun:
+**Template'lar → Yangi template**.
 
-```bash
-ffmpeg -i input.mov -vf "scale=1600:-2" -c:v libx264 -preset veryfast -crf 26 -movflags +faststart -an home.mp4
-```
+- **Nomi** yozilganda **manzil (slug)** o'zi to'ladi: `/templates/<slug>`. Keyin o'zgartirsangiz, eski havola ishlamay qoladi (bosh sahifadagi havolalar avtomatik yangilanadi).
+- **Tartib raqami**: katalogdagi o'rni, kichik son oldinda. Hozirgilar 10, 20, 30... qilib qo'yilgan, orasiga 15 kabi son bilan qo'shish mumkin.
+- **Saytda ko'rsatilsin** belgisini olib tashlasangiz, template saytdan yashiriladi, lekin o'chmaydi.
+- **Rasmlar**: "Rasm qo'shish" → fayl tanlang. **Birinchi rasm muqova** (kartalar va galereya boshi). Tartibni ↑ ↓ tugmalari bilan o'zgartirasiz.
+- **Tavsif paragraflari**, **Sahifalar**: har biri alohida qator, "qo'shish" tugmasi bilan.
+- **Videolar**: "Video qo'shish" → yozuv, MP4 fayl va poster rasm.
 
----
+Bosh sahifada ko'rsatish uchun: **Bosh sahifa → "Latest templates" bo'limidagi template'lar** ga qo'shing.
 
-## 2. Yangi maqola
+**Rasmlar:** WebP yoki JPG, eni 1400–1600 px. Galereya 16:9, kartalar 5:4 nisbatda kesadi, shuning uchun muhim joyi markazda bo'lsin. Katta fayllarni [squoosh.app](https://squoosh.app) da siqib oling. Bitta rasm 8 MB gacha.
 
-**Articles → Add**. Chap tomonda matn muharriri (sarlavhalar, qalin/kursiv, ro'yxatlar, havolalar, iqtibos, rasm), o'ng tomonda: sarlavha, slug, qisqa tavsif (excerpt), toifa, sana va muqova rasmi.
+**Videolar:** MP4 (H.264), qisqa va siqilgan, 60 MB gacha. Server chegarasi kichik bo'lsa, README dagi PHP sozlamalarini qarang.
 
-- Maqolalar sana bo'yicha tartiblanadi, eng yangisi Articles sahifasida katta bo'lib chiqadi.
-- O'qish vaqti so'zlar soniga qarab avtomatik hisoblanadi.
-- Muqova rasmi maqola mavzusiga mos bo'lsin.
+## Maqola yozish
 
----
+**Maqolalar → Yangi maqola**. Sarlavha, toifa, sana, qisqa tavsif, muqova rasmi va matn.
 
-## 3. Sahifa matnlari va sozlamalar
+Matn oddiy belgilar bilan formatlanadi ("Ko'rib chiqish" tugmasi natijani ko'rsatadi):
 
-- **Home page:** hero (sarlavha qatorlari, kirish matni, rasm, "Featured template" va "Just released" template'lari), manifest, bento plitkalari, xizmatlar accordion'i, bosh sahifadagi template'lar ro'yxati.
-- **Launch page:** kirish matni, qadamlar (ikonka, matn, teglar, havola), savol-javoblar, pastki banner.
-- **Site settings:** kontakt emaili, Framer profili, footer'dagi ijtimoiy tarmoqlar, kontakt sahifasi kirish matni, forma mavzulari va "What happens next" qadamlari.
+| Yozasiz | Saytda |
+|---|---|
+| `## Bo'lim sarlavhasi` | Sarlavha |
+| `**qalin**`, `*kursiv*` | **qalin**, *kursiv* |
+| `[havola matni](https://framer.com)` | Havola |
+| `- band` (har biri yangi qatordan) | Ro'yxat |
+| `1. band` | Raqamli ro'yxat |
+| `> iqtibos` | Iqtibos |
 
-Faqat haqiqiy faktlarni yozing: soxta statistika, sharhlar yoki da'volar qo'shmang.
+Paragraflar orasida bo'sh qator qoldiring. Matn ichiga rasm qo'shish uchun "Rasm yuklab, matnga qo'shish" tugmasini bosing.
 
----
+Maqolalar sana bo'yicha tartiblanadi, eng yangisi Articles sahifasida katta bo'lib chiqadi. O'qish vaqti avtomatik hisoblanadi.
 
-## 4. Admin'da yo'q, kodda o'zgaradigan narsalar
+## Muhim
+
+- Faqat haqiqiy faktlarni yozing: soxta statistika, sharhlar yoki da'volar qo'shmang.
+- Bento'dagi **"#1" plitkasi** "Louver" template'i haqida yozilgan, lekin bunday template katalogda yo'q. **Bosh sahifa → Bento** da haqiqiy faktga almashtiring.
+- Template rasmlari hozircha Unsplash'dan olingan namunalar; haqiqiy screenshot'lar bilan almashtiring.
+- O'chirilgan rasm fayllari serverda qoladi (`public/uploads`), ular hech narsaga xalaqit bermaydi.
+
+## Admin'da yo'q, kodda o'zgaradigan narsalar
 
 | Nima | Qayerda |
 |---|---|
-| Filtr toifalari ro'yxati, maqola toifalari, ikonka variantlari | `lib/options.ts` |
-| Admin maydonlari (yangi maydon qo'shish) | `keystatic.config.tsx` |
-| Menyudagi bandlar | `lib/site.ts` → `NAV` |
-| Ichki sahifalarning katta sarlavhalari (ALL TEMPLATES, LET'S TALK...) | `app/(site)/.../page.tsx` |
-| Footer havolalari | `components/ui/Footer.tsx` |
-| Favicon / ijtimoiy tarmoq rasmi | `app/icon.svg` / `public/og.png` (1200×630) |
-
----
-
-## 5. Hozir vaqtinchalik bo'lgan narsalar
-
-- **Template rasmlari:** hozircha Unsplash'dan olingan oq-qora suratlar. Haqiqiy screenshot'lar bilan admin orqali almashtiring.
-- **Videolar:** Maverini va Sundra'dagi videolar rasmlardan yasalgan 6 soniyalik namunalar.
-- **Bento'dagi "#1" plitkasi:** "Louver" template'i haqida yozilgan, lekin bunday template katalogda yo'q. **Home page → Bento** da haqiqiy faktga almashtiring.
-- **Ijtimoiy tarmoqlar:** Instagram va Telegram havolalari bo'sh edi, olib tashlandi. **Site settings → Social links** ga qo'shing.
+| Admin maydonlari (yangi maydon qo'shish) | `src/admin_schema.php` |
+| Filtr toifalari, maqola toifalari, menyu | `src/content.php` |
+| Ichki sahifalarning katta sarlavhalari (ALL TEMPLATES, LET'S TALK...) | `src/site.php` |
+| Dizayn (ranglar, o'lchamlar, animatsiya) | `public/assets/site.css`, `public/assets/site.js` |
+| Favicon / ijtimoiy tarmoq rasmi | `public/icon.svg` / `public/og.png` (1200×630) |
