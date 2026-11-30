@@ -25,16 +25,18 @@ function page_home(): array
 
     $html = hero_html($home['hero'] ?? [], count($all), $featuredTpl, $latest)
         . marquee_html($all)
-        . '<div class="wrap">'
-        . manifesto_html($home['manifesto'] ?? [])
-        . bento_html($home['bento'] ?? [], count($all))
-        . services_html($home['services'] ?? []);
+        . '<div class="wrap">';
 
+    // Latest templates come right after the hero
     $html .= '<section class="work" id="work"><div class="work-h"><h2 class="h rv">Latest templates</h2>'
         . btn('View all templates', ['href' => '/templates', 'variant' => 'line', 'class' => 'rv', 'style' => delay_dl('.1s')])
         . '</div><div class="grid">';
     foreach ($grid as $i => $t) $html .= template_card($t, 'clip', delay_dl(($i % 2) * 0.14 . 's'));
     $html .= '</div></section>';
+
+    $html .= manifesto_html($home['manifesto'] ?? [])
+        . bento_html($home['bento'] ?? [], count($all))
+        . services_html($home['services'] ?? []);
 
     if ($arts) {
         $html .= '<section class="sec" id="articles"><div class="sec-h"><h2 class="h rv">Latest articles</h2>'
