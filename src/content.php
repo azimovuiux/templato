@@ -26,7 +26,7 @@ const NAV = [
 const TEMPLATE_DEFAULTS = [
     'sub' => '', 'group' => 'agency', 'cat' => '', 'agent' => false, 'url' => '', 'live' => '',
     'images' => [], 'best' => '', 'description' => [], 'pages' => [], 'pageCount' => null,
-    'unit' => 'pages', 'videos' => [],
+    'unit' => 'pages', 'videos' => [], 'coverVideo' => '', 'seo' => [],
 ];
 
 function template_from_row(array $row): array
@@ -86,6 +86,7 @@ function article_from_row(array $row): array
         'excerpt' => (string)($data['excerpt'] ?? ''),
         'cover' => (string)($data['cover'] ?? ''),
         'body' => $body,
+        'seo' => is_array($data['seo'] ?? null) ? $data['seo'] : [],
         'read' => max(2, (int)round($words / 200)),
         'updated_at' => $row['updated_at'],
     ];
@@ -107,10 +108,11 @@ function article_by_slug(string $slug, bool $all = false): ?array
     return null;
 }
 
-/** Page content (home, launch, settings) as an array */
-function page_data(string $name): array
+/** Page content (home, launch, settings, integrations) as an array. Pass $set after saving to refresh the cache. */
+function page_data(string $name, ?array $set = null): array
 {
     static $cache = [];
+    if ($set !== null) return $cache[$name] = $set;
     if (isset($cache[$name])) return $cache[$name];
     $stmt = db()->prepare('SELECT data FROM pages WHERE name = ?');
     $stmt->execute([$name]);

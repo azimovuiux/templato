@@ -26,6 +26,9 @@ return [
     'mail_to' => 'maxmudazimov001@gmail.com',
     'mail_from' => 'Templato <hello@templato.cv>',
 
+    // Time zone for dates in the admin and statistics
+    'timezone' => 'Asia/Tashkent',
+
     // Upload limits in megabytes
     'max_image_mb' => 8,
     'max_video_mb' => 60,

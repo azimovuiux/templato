@@ -30,13 +30,15 @@ function config(string $key, mixed $default = null): mixed
 error_reporting(E_ALL);
 ini_set('display_errors', config('debug') ? '1' : '0');
 ini_set('log_errors', '1');
-date_default_timezone_set('UTC');
+date_default_timezone_set((string)config('timezone', 'Asia/Tashkent'));
 mb_internal_encoding('UTF-8');
 
 require __DIR__ . '/db.php';
 require __DIR__ . '/content.php';
 require __DIR__ . '/markdown.php';
 require __DIR__ . '/view.php';
+require __DIR__ . '/stats.php';
+require __DIR__ . '/google.php';
 
 /** Is the current request served over HTTPS (also behind Plesk's nginx proxy)? */
 function is_https(): bool

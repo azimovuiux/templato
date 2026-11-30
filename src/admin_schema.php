@@ -13,6 +13,17 @@ function f(string $type, string $label, array $o = []): array
     return ['type' => $type, 'label' => $label] + $o;
 }
 
+/** SEO fields shared by templates, articles and pages (folded by default) */
+function seo_group(string $what): array
+{
+    return f('group', 'SEO (Google uchun)', ['collapsed' => true, 'help' => 'Ixtiyoriy. Bo\'sh qolsa, sarlavha va tavsif avtomatik olinadi.', 'fields' => [
+        'title' => f('text', 'SEO sarlavha', ['max' => 70, 'help' => 'Google natijalarida chiqadigan sarlavha. 50–60 belgi ideal. Bo\'sh qolsa: ' . $what . '.']),
+        'description' => f('textarea', 'SEO tavsif', ['max' => 170, 'help' => 'Google natijalarida sarlavha ostidagi matn. 140–160 belgi ideal.']),
+        'image' => f('image', 'Ulashish rasmi (Open Graph)', ['help' => 'Telegram, Facebook, LinkedIn\'da ulashilganda chiqadi. 1200×630 tavsiya. Bo\'sh qolsa, muqova rasm ishlatiladi.']),
+        'noindex' => f('checkbox', 'Google\'da ko\'rsatilmasin (noindex)', ['help' => 'Faqat maxsus holatlar uchun. Odatda belgilanmaydi.']),
+    ]]);
+}
+
 function schema_template(): array
 {
     return [
@@ -26,7 +37,8 @@ function schema_template(): array
         'agent' => f('checkbox', 'Framer Agent template'),
         'url' => f('url', 'Framer Marketplace havolasi', ['required' => true]),
         'live' => f('url', 'Live preview havolasi', ['help' => 'Ixtiyoriy. Bo\'lsa "Live preview" tugmasi chiqadi.']),
-        'images' => f('images', 'Rasmlar', ['required' => true, 'help' => 'Birinchisi muqova. WebP yoki JPG, eni ~1600 px. Galereya 16:9, kartalar 5:4 kesadi.']),
+        'images' => f('images', 'Rasmlar', ['required' => true, 'help' => 'Birinchisi muqova. Tartibni sudrab o\'zgartiring. WebP yoki JPG, eni ~1600 px. Galereya 16:9, kartalar 5:4 kesadi.']),
+        'coverVideo' => f('video', 'Video muqova', ['help' => 'Ixtiyoriy. Kartaga sichqoncha kelganda o\'ynaydi va template sahifasida birinchi rasm ustida aylanadi. Qisqa (5–15 s), ovozsiz MP4, 1280–1600 px, 2–6 MB.']),
         'best' => f('textarea', 'Kimlar uchun (Best for)', ['required' => true, 'help' => 'Bitta jumla. SEO tavsifi ham shu.']),
         'description' => f('list', 'Tavsif paragraflari', ['multiline' => true, 'item' => 'Paragraf']),
         'pages' => f('list', 'Sahifalar', ['item' => 'Sahifa nomi', 'help' => 'Masalan: Home, About, Contact.']),
@@ -37,6 +49,7 @@ function schema_template(): array
             'src' => f('video', 'Video fayl (MP4)', ['required' => true]),
             'poster' => f('image', 'Poster rasm', ['required' => true, 'help' => 'Video boshlanishidan oldin ko\'rinadi.']),
         ]]),
+        'seo' => seo_group('"Nomi — Qisqa tavsif"'),
     ];
 }
 
@@ -51,6 +64,7 @@ function schema_article(): array
         'excerpt' => f('textarea', 'Qisqa tavsif', ['required' => true, 'help' => 'Kartalarda va qidiruv natijalarida chiqadi.']),
         'cover' => f('image', 'Muqova rasmi', ['required' => true, 'help' => 'Maqola mavzusiga mos rasm.']),
         'body' => f('markdown', 'Matn', ['required' => true]),
+        'seo' => seo_group('maqola sarlavhasi'),
     ];
 }
 
@@ -67,6 +81,17 @@ function schema_settings(): array
         'contactLead' => f('textarea', 'Kontakt sahifasi: kirish matni', ['required' => true]),
         'contactTopics' => f('list', 'Kontakt formasi mavzulari', ['item' => 'Mavzu']),
         'contactSteps' => f('list', 'Kontakt sahifasi: "What happens next"', ['item' => 'Qadam']),
+        'seo' => f('group', 'SEO: sahifalar sarlavhasi va tavsifi', ['help' => 'Google natijalarida chiqadigan matnlar. Bo\'sh qolsa standart matn ishlatiladi.', 'fields' => [
+            'homeTitle' => f('text', 'Bosh sahifa: sarlavha', ['max' => 70, 'help' => '50–60 belgi. Masalan: Templato — Premium Framer Templates']),
+            'homeDescription' => f('textarea', 'Bosh sahifa: tavsif', ['max' => 170]),
+            'templatesTitle' => f('text', 'Templates sahifasi: sarlavha', ['max' => 70]),
+            'templatesDescription' => f('textarea', 'Templates sahifasi: tavsif', ['max' => 170]),
+            'articlesTitle' => f('text', 'Articles sahifasi: sarlavha', ['max' => 70]),
+            'articlesDescription' => f('textarea', 'Articles sahifasi: tavsif', ['max' => 170]),
+            'contactTitle' => f('text', 'Contact sahifasi: sarlavha', ['max' => 70]),
+            'contactDescription' => f('textarea', 'Contact sahifasi: tavsif', ['max' => 170]),
+            'ogImage' => f('image', 'Standart ulashish rasmi', ['help' => '1200×630. Bo\'sh qolsa /og.png ishlatiladi.']),
+        ]]),
     ];
 }
 
@@ -79,7 +104,8 @@ function schema_home(): array
             'sup' => f('text', 'Sarlavhadan keyingi kichik yozuv', ['help' => 'Masalan (\'26).']),
             'lead' => f('textarea', 'Kirish matni', ['required' => true]),
             'note' => f('textarea', 'O\'ng tomondagi qisqa yozuv'),
-            'image' => f('image', 'Hero rasmi', ['required' => true]),
+            'image' => f('image', 'Hero rasmi', ['required' => true, 'help' => 'Video bo\'lsa ham kerak: sahifa ochilishida va video yuklanguncha ko\'rinadi.']),
+            'video' => f('video', 'Hero videosi', ['help' => 'Ixtiyoriy. Ovozsiz, takrorlanib o\'ynaydi. Qisqa (6–15 s), 1600–1920 px, 3–8 MB MP4.']),
             'featured' => f('relation', '"Featured template" tugmasi', ['required' => true]),
             'justReleased' => f('relation', '"Just released" kartasi', ['required' => true]),
             'thumbs' => f('images', 'Statistika kartasidagi kichik rasmlar'),
@@ -148,5 +174,6 @@ function schema_launch(): array
         ]]),
         'ctaTitle' => f('text', 'Pastki banner sarlavhasi', ['required' => true]),
         'ctaText' => f('textarea', 'Pastki banner matni', ['required' => true]),
+        'seo' => seo_group('"Launch in 1 day"'),
     ];
 }

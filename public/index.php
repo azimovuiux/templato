@@ -59,6 +59,10 @@ switch (true) {
         header('Content-Type: application/xml; charset=utf-8');
         echo sitemap_xml();
         exit;
+    case $path === '/feed.xml':
+        header('Content-Type: application/rss+xml; charset=utf-8');
+        echo feed_xml();
+        exit;
     case $path === '/robots.txt':
         header('Content-Type: text/plain; charset=utf-8');
         echo robots_txt();
@@ -71,4 +75,5 @@ if ($page === null) {
 }
 [$content, $meta] = $page;
 header('Content-Type: text/html; charset=utf-8');
+if (http_response_code() === 200) track_view($path);
 echo view('site/layout', ['content' => $content, 'meta' => $meta]);

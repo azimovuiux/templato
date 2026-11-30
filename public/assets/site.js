@@ -236,6 +236,8 @@
     }
     chips.forEach(function (c) { c.addEventListener('click', function () { setGroup(c.dataset.group) }) })
     input.addEventListener('input', apply)
+    var q0 = new URLSearchParams(location.search).get('q')
+    if (q0) { input.value = q0; apply() }
   }
 
   /* Articles: category chips; "All" shows the newest article large and the rest below */
@@ -261,6 +263,14 @@
       var images = JSON.parse(gal.dataset.gallery), name = gal.dataset.name, n = images.length, i = 0
       var main = $('.gal-main', gal), count = $('.gal-count', gal), thumbs = $$('.gal-thumbs button', gal)
       var btns = $$('.gal-btn', gal), timer = 0
+      var gv = $('.gal-v', main)
+      if (gv) loopVideo(gv, function () { if (i === 0) main.classList.add('with-video') })
+      var syncVideo = function () {
+        if (!gv) return
+        main.classList.toggle('with-video', i === 0 && !gv.paused)
+        if (i === 0 && gv.src && gv.paused) { var p = gv.play(); if (p && p.then) p.then(function () { main.classList.add('with-video') }).catch(function () {}) }
+        if (i !== 0) gv.pause()
+      }
       var show = function (k) {
         var next = ((k % n) + n) % n
         if (next === i) return
@@ -276,6 +286,7 @@
         i = next
         if (count) count.textContent = (i + 1) + ' / ' + n
         thumbs.forEach(function (t, k2) { t.classList.toggle('on', k2 === i); t.setAttribute('aria-current', String(k2 === i)) })
+        syncVideo()
         clearTimeout(timer)
         timer = setTimeout(function () { prev.remove() }, 700)
       }
@@ -320,6 +331,53 @@
     addEventListener('scroll', update, { passive: true })
   }
 
+  /* First visit source (landing page, external referrer, UTM tags) for the lead record. Session only, no cookie. */
+  function leadSource() {
+    try {
+      if (sessionStorage.getItem('tpl_src')) return
+      var ref = ''
+      if (doc.referrer) { var u = new URL(doc.referrer); if (u.host !== location.host) ref = u.host.replace(/^www\./, '') }
+      var q = new URLSearchParams(location.search)
+      var utm = ['utm_source', 'utm_medium', 'utm_campaign'].map(function (k) { return q.get(k) || '' }).filter(Boolean).join(' / ')
+      sessionStorage.setItem('tpl_src', JSON.stringify({ page: location.pathname, referrer: ref, utm: utm }))
+    } catch (e) {}
+  }
+  function getSource() { try { return JSON.parse(sessionStorage.getItem('tpl_src') || '{}') } catch (e) { return {} } }
+
+  /* Video covers on template cards: load and play only while hovered (desktop, motion allowed) */
+  function videoCovers() {
+    if (reduce || !matchMedia('(hover:hover)').matches) return
+    $$('.tpl').forEach(function (card) {
+      var v = $('.tpl-v', card)
+      if (!v) return
+      var stopTimer = 0
+      card.addEventListener('pointerenter', function () {
+        clearTimeout(stopTimer)
+        if (!v.src) v.src = v.dataset.src
+        var p = v.play()
+        if (p && p.then) p.then(function () { card.classList.add('vplaying') }).catch(function () {})
+      })
+      card.addEventListener('pointerleave', function () {
+        card.classList.remove('vplaying')
+        stopTimer = setTimeout(function () { v.pause() }, 900)
+      })
+    })
+  }
+
+  /* Hero and first gallery slide: quiet looping video over the image once it can play */
+  function loopVideo(v, onClass) {
+    if (!v || reduce) return
+    var c = navigator.connection
+    if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return
+    v.src = v.dataset.src
+    v.addEventListener('playing', function () { onClass() }, { once: true })
+    var p = v.play(); if (p && p.catch) p.catch(function () {})
+  }
+  function heroVideo() {
+    var v = $('.hero-fig .ph-v')
+    if (v) setTimeout(function () { loopVideo(v, function () { v.classList.add('on') }) }, 900)
+  }
+
   /* Contact form: posts to /api/contact; if sending fails it shows the message ready to send by email */
   function contactForm() {
     var form = $('[data-contact]')
@@ -355,9 +413,10 @@
       msg.parentNode.classList.toggle('bad', errors.msg)
       if (errors.name || errors.email || errors.msg) return
       setLabel('Sending…')
-      fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: topic, name: name.value, email: mail.value, message: msg.value }) })
+      fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ topic: topic, name: name.value, email: mail.value, message: msg.value }, getSource())) })
         .then(function (res) {
           if (!res.ok) return manual()
+          if (typeof window.gtag === 'function') window.gtag('event', 'generate_lead', { topic: topic })
           var done = doc.createElement('div')
           done.className = 'form rv in'
           done.innerHTML = '<div class="done" style="display:flex"><h3>Thank you, your message is on its way</h3><p class="done-p">We read every message and reply by email.</p><div class="btns"></div></div>'
@@ -378,7 +437,7 @@
   }
 
   var init = function () {
-    pageShell(); smoothScroll(); menu(); modeToggle(); floatingNav(); footer(); cardCursor(); topBar()
+    leadSource(); pageShell(); smoothScroll(); menu(); modeToggle(); floatingNav(); footer(); cardCursor(); topBar(); videoCovers(); heroVideo()
     manifesto(); services(); timeline(); catalog(); articleList(); gallery(); videos(); readingProgress(); contactForm()
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init)

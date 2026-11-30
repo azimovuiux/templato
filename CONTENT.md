@@ -1,65 +1,79 @@
 # Admin panel bo'yicha qo'llanma
 
-Saytdagi barcha kontent **https://templato.cv/admin** orqali boshqariladi. O'zgarishlar saqlangan zahoti saytda ko'rinadi: build yoki deploy kutish shart emas.
+Admin panel: **https://templato.cv/admin**. O'zgarishlar saqlangan zahoti saytda ko'rinadi, build yoki deploy kutish shart emas. Birinchi kirish (admin hisobini yaratish) README.md dagi "Plesk'ga o'rnatish" bo'limida.
 
-Birinchi kirish (admin hisobini yaratish) README.md dagi "Plesk'ga o'rnatish" bo'limida.
+## Rollar
 
-## Bo'limlar
-
-| Bo'lim | Nima qilinadi |
+| Rol | Nima qila oladi |
 |---|---|
-| **Bosh panel** | Template, maqola va o'qilmagan xabarlar soni, so'nggi xabarlar, tezkor tugmalar |
-| **Template'lar** | Template qo'shish, tahrirlash, yashirish, o'chirish |
-| **Maqolalar** | Maqola yozish, tahrirlash, yashirish, o'chirish |
-| **Bosh sahifa** | Hero, manifest, bento, xizmatlar, "Latest templates" ro'yxati |
-| **Launch sahifasi** | Kirish matni, qadamlar, savol-javoblar, pastki banner |
-| **Sozlamalar** | Sayt tavsifi (SEO), kontakt email, Framer profili, ijtimoiy tarmoqlar, kontakt sahifasi matnlari |
-| **Xabarlar** | Kontakt formasidan kelgan xabarlar. Email yetib bormasa ham bu yerda saqlanadi |
-| **Foydalanuvchilar** | Admin'ga kira oladiganlar, yangi foydalanuvchi qo'shish, parolni o'zgartirish |
+| **Admin** | Hamma narsa: kontent, lead'lar, statistika, sozlamalar, integratsiyalar, foydalanuvchilar |
+| **Muharrir** | Template, maqola, bosh sahifa, Launch sahifasi va lead'lar |
+| **Menejer** | Lead'lar va statistika (kontentni o'zgartira olmaydi) |
 
-Majburiy maydonlar `*` bilan belgilangan. Xato bo'lsa, maydon qizil bo'ladi va saqlanmaydi.
+Foydalanuvchi qo'shish: **Foydalanuvchilar → Yangi foydalanuvchi**. Vaqtincha to'xtatish uchun "Faol" belgisini oling. Kim nimani o'zgartirgani **Foydalanuvchilar → Faoliyat jurnali** da.
 
-## Template qo'shish
+## Template'lar
 
-**Template'lar → Yangi template**.
+**Ro'yxat:**
+- Qatorni chapdagi ⠿ belgidan ushlab sudrang. Tartib darhol saqlanadi va saytdagi katalog shu tartibda chiqadi.
+- Katakchalarni belgilab, bir nechtasini birdaniga **saytda ko'rsatish**, **yashirish** yoki **o'chirish** mumkin.
+- 👁 saytda ko'rish, ⧉ nusxa olish, ✎ tahrirlash.
 
-- **Nomi** yozilganda **manzil (slug)** o'zi to'ladi: `/templates/<slug>`. Keyin o'zgartirsangiz, eski havola ishlamay qoladi (bosh sahifadagi havolalar avtomatik yangilanadi).
-- **Tartib raqami**: katalogdagi o'rni, kichik son oldinda. Hozirgilar 10, 20, 30... qilib qo'yilgan, orasiga 15 kabi son bilan qo'shish mumkin.
-- **Saytda ko'rsatilsin** belgisini olib tashlasangiz, template saytdan yashiriladi, lekin o'chmaydi.
-- **Rasmlar**: "Rasm qo'shish" → fayl tanlang. **Birinchi rasm muqova** (kartalar va galereya boshi). Tartibni ↑ ↓ tugmalari bilan o'zgartirasiz.
-- **Tavsif paragraflari**, **Sahifalar**: har biri alohida qator, "qo'shish" tugmasi bilan.
-- **Videolar**: "Video qo'shish" → yozuv, MP4 fayl va poster rasm.
+**Tez yaratish:** ro'yxat tepasidagi maydonga bir nechta muqova rasmini tashlang. Har biridan qoralama template yaratiladi (nomi fayl nomidan olinadi). Keyin har birini ochib to'ldirasiz va "Saytda ko'rsatilsin" ni belgilaysiz.
 
-Bosh sahifada ko'rsatish uchun: **Bosh sahifa → "Latest templates" bo'limidagi template'lar** ga qo'shing.
+**Tahrirlash:**
+- **Rasmlar.** Bir nechtasini birdaniga sudrab tashlang yoki tanlang. Tartibni rasmlarni sudrab o'zgartirasiz; birinchisi muqova.
+- **Video muqova.** Ixtiyoriy. Kartaga sichqoncha kelganda o'ynaydi, template sahifasida esa birinchi rasm ustida aylanadi. Qisqa (5–15 s), ovozsiz MP4, 2–6 MB.
+- **SEO bo'limi** (pastda, yig'ilgan holda): Google'dagi sarlavha va tavsif, ulashish rasmi. Bo'sh qolsa avtomatik to'ldiriladi.
+- **Ctrl + S** bilan saqlash mumkin. Saqlanmagan o'zgarish bilan sahifadan chiqsangiz, ogohlantiradi.
 
-**Rasmlar:** WebP yoki JPG, eni 1400–1600 px. Galereya 16:9, kartalar 5:4 nisbatda kesadi, shuning uchun muhim joyi markazda bo'lsin. Katta fayllarni [squoosh.app](https://squoosh.app) da siqib oling. Bitta rasm 8 MB gacha.
+## Import (ko'p template'ni birdaniga)
 
-**Videolar:** MP4 (H.264), qisqa va siqilgan, 60 MB gacha. Server chegarasi kichik bo'lsa, README dagi PHP sozlamalarini qarang.
+**Template'lar → Import (CSV, Excel, ZIP).** Avval ko'rib chiqish chiqadi, hech narsa saqlanmaydi; "Import qilish" bosilgandagina saqlanadi.
 
-## Maqola yozish
+1. **CSV yoki Excel:** har qator bitta template. "Namuna CSV" ni yuklab oling, Excel'da to'ldiring, saqlang.
+2. **ZIP: jadval + rasmlar:** ZIP ichiga CSV/XLSX va rasmlarni soling. `images` ustuniga fayl nomlarini yozing (masalan `pistacho/1.webp, pistacho/2.webp`), `coverVideo` ga video faylni.
+3. **ZIP: faqat papkalar:** har bir papka bitta template bo'ladi (papka nomi → template nomi, ichidagi rasmlar → galereya, `.mp4` → video muqova). Hammasi qoralama sifatida qo'shiladi.
 
-**Maqolalar → Yangi maqola**. Sarlavha, toifa, sana, qisqa tavsif, muqova rasmi va matn.
+Manzili (slug) mavjud template bilan mos kelgan qator **yangilanadi**: bo'sh katakchalar eski qiymatni o'zgartirmaydi.
 
-Matn oddiy belgilar bilan formatlanadi ("Ko'rib chiqish" tugmasi natijani ko'rsatadi):
+## Maqolalar
 
-| Yozasiz | Saytda |
-|---|---|
-| `## Bo'lim sarlavhasi` | Sarlavha |
-| `**qalin**`, `*kursiv*` | **qalin**, *kursiv* |
-| `[havola matni](https://framer.com)` | Havola |
-| `- band` (har biri yangi qatordan) | Ro'yxat |
-| `1. band` | Raqamli ro'yxat |
-| `> iqtibos` | Iqtibos |
+**Maqolalar → Yangi maqola.** Matnda: `## Sarlavha`, `**qalin**`, `*kursiv*`, `[havola](https://...)`, `- ro'yxat`, `1. ro'yxat`, `> iqtibos`. "Ko'rib chiqish" natijani ko'rsatadi. Matn ichiga rasm uchun "Rasm yuklab, matnga qo'shish" tugmasi bor. Har bir maqolada SEO bo'limi ham bor.
 
-Paragraflar orasida bo'sh qator qoldiring. Matn ichiga rasm qo'shish uchun "Rasm yuklab, matnga qo'shish" tugmasini bosing.
+## Bosh sahifa va Launch sahifasi
 
-Maqolalar sana bo'yicha tartiblanadi, eng yangisi Articles sahifasida katta bo'lib chiqadi. O'qish vaqti avtomatik hisoblanadi.
+- **Bosh sahifa:** hero (sarlavha, matn, rasm, **video**, "Featured" va "Just released" template'lari), manifest, bento, xizmatlar, "Latest templates" ro'yxati (sudrab tartiblanadi).
+- **Launch sahifasi:** qadamlar, savol-javoblar (Google'da FAQ sifatida ham chiqishi mumkin), pastki banner, SEO.
+
+## Lead'lar (CRM)
+
+Kontakt formasidan kelgan har bir xabar lead bo'ladi va emailga ham yuboriladi. Email yetib bormasa ham lead admin'da saqlanadi.
+
+- **Holatlar:** Yangi → Bog'lanildi → Taklif yuborildi → Kelishildi / Rad etildi (va Spam).
+- **Doska:** kartani boshqa ustunga sudrab holatini o'zgartirasiz.
+- **Ro'yxat:** qidiruv, holat, mas'ul va sana bo'yicha filtr; ommaviy amallar; **CSV eksport** (Excel'da ochiladi).
+- **Lead sahifasi:** holat, mas'ul, summa ($), telefon, izohlar va to'liq tarix. Lead qayerdan kelgani ham ko'rinadi: birinchi ochilgan sahifa, qaysi saytdan kelgan, UTM teglari.
+
+Reklama havolalariga UTM qo'shsangiz (masalan `https://templato.cv/?utm_source=instagram&utm_campaign=noyabr`), lead va statistikada manba alohida ko'rinadi.
+
+## Statistika
+
+- **Statistika:** saytning o'z statistikasi: tashrif buyuruvchilar, ko'rishlar, sahifalar, qayerdan kelishgani, UTM, qurilmalar, lead'lar va konversiya. Cookie ishlatilmaydi; botlar va admin'lar hisobga olinmaydi. Grafikda kun ustiga sichqonchani olib borsangiz qiymatlar chiqadi; "Jadval ko'rinishi" barcha raqamlarni ko'rsatadi.
+- **Google:** Search Console (bosishlar, ko'rinishlar, CTR, o'rin, qidiruv so'rovlari) va GA4 hisobotlari. Ulash yo'riqnomasi **Integratsiyalar** sahifasida. "Sitemap'ni yuborish" tugmasi sitemap'ni Google'ga yuboradi.
+
+## Sozlamalar va SEO
+
+- **Sozlamalar va SEO:** sayt tavsifi, email, Framer profili, ijtimoiy tarmoqlar, kontakt sahifasi matnlari, sahifalarning Google'dagi sarlavha va tavsiflari, standart ulashish rasmi.
+- **Integratsiyalar** (faqat admin): GA4 Measurement ID, Search Console, Bing va Yandex tasdiqlash kodlari, hisobotlar uchun Google service account kaliti. "Saqlash va tekshirish" har bir qadamni tekshirib, nima yetishmasligini aytadi.
+
+Sayt avtomatik ravishda quyidagilarni beradi: har bir sahifa uchun to'g'ri sarlavha, tavsif va canonical havola, ijtimoiy tarmoqlar uchun Open Graph, Google uchun tuzilgan ma'lumotlar (Organization, Product, BlogPosting, FAQ, Breadcrumb), rasmli sitemap va RSS.
 
 ## Muhim
 
 - Faqat haqiqiy faktlarni yozing: soxta statistika, sharhlar yoki da'volar qo'shmang.
 - Bento'dagi **"#1" plitkasi** "Louver" template'i haqida yozilgan, lekin bunday template katalogda yo'q. **Bosh sahifa → Bento** da haqiqiy faktga almashtiring.
-- Template rasmlari hozircha Unsplash'dan olingan namunalar; haqiqiy screenshot'lar bilan almashtiring.
+- Template rasmlari hozircha Unsplash'dan olingan namunalar. Haqiqiy screenshot'lar bilan almashtiring.
 - O'chirilgan rasm fayllari serverda qoladi (`public/uploads`), ular hech narsaga xalaqit bermaydi.
 
 ## Admin'da yo'q, kodda o'zgaradigan narsalar
@@ -67,7 +81,8 @@ Maqolalar sana bo'yicha tartiblanadi, eng yangisi Articles sahifasida katta bo'l
 | Nima | Qayerda |
 |---|---|
 | Admin maydonlari (yangi maydon qo'shish) | `src/admin_schema.php` |
+| Rollar va ruxsatlar | `src/admin.php` (`ROLES`, `PERMS`) |
+| Lead holatlari | `src/admin/leads.php` (`LEAD_STATUSES`) |
 | Filtr toifalari, maqola toifalari, menyu | `src/content.php` |
-| Ichki sahifalarning katta sarlavhalari (ALL TEMPLATES, LET'S TALK...) | `src/site.php` |
-| Dizayn (ranglar, o'lchamlar, animatsiya) | `public/assets/site.css`, `public/assets/site.js` |
-| Favicon / ijtimoiy tarmoq rasmi | `public/icon.svg` / `public/og.png` (1200×630) |
+| Ichki sahifalarning katta sarlavhalari | `src/site.php` |
+| Dizayn | `public/assets/site.css`, `public/assets/site.js`, admin uchun `admin.css`, `admin.js` |

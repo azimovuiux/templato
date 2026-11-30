@@ -66,6 +66,8 @@ function title_html(array $lines, ?string $sup = null, string $id = 'h1'): strin
     $i = 0;
     $html = '<h1 id="' . e($id) . '">';
     foreach (array_values($lines) as $li => $line) {
+        // A real space between lines keeps the heading text readable for search engines and screen readers
+        if ($li > 0) $html .= ' ';
         $html .= '<span class="ln">';
         foreach (mb_str_split((string)$line) as $c) {
             $html .= '<span class="ch" style="--i:' . $i++ . '">' . ($c === ' ' ? "\u{a0}" : e($c)) . '</span>';

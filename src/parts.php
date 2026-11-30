@@ -57,6 +57,7 @@ function template_card(array $t, string $reveal = 'rv', array $style = [], strin
     $badges = '<span>' . e($t['cat']) . '</span>' . ($pages ? '<span>' . e($pages) . '</span>' : '') . ($t['agent'] ? '<span>Agent template</span>' : '');
     return '<a class="tpl ' . e($reveal) . '" data-cur="View" href="/templates/' . e($t['slug']) . '"' . vars($style) . $extra . '>'
         . '<img decoding="async" loading="lazy" src="' . e($t['images'][0] ?? '') . '" alt="' . e($t['name'] . ' template preview') . '"/>'
+        . (!empty($t['coverVideo']) ? '<video class="tpl-v" muted loop playsinline preload="none" data-src="' . e($t['coverVideo']) . '" aria-hidden="true"></video>' : '')
         . '<div class="tpl-i"><h3>' . e($t['name']) . '</h3><p class="tsub">' . e($t['sub']) . '</p><div class="badges">' . $badges . '</div></div></a>';
 }
 

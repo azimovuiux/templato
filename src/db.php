@@ -6,7 +6,7 @@
  */
 declare(strict_types=1);
 
-const SCHEMA_VERSION = '1';
+const SCHEMA_VERSION = '2';
 
 function db(): PDO
 {
@@ -27,27 +27,138 @@ function db(): PDO
         echo "Could not connect to the database. Check the 'db' settings in config.php.";
         exit;
     }
+    // Same clock for PHP and MySQL (NOW(), CURDATE()), whatever the server's own time zone is
+    $pdo->exec("SET time_zone = '" . date('P') . "'");
     ensure_installed($pdo);
     return $pdo;
 }
 
-/** Creates the tables and seeds content once. Cheap check on every request. */
+/**
+ * Creates the tables, seeds content once and applies migrations. Cheap check on every request.
+ * Migrations are idempotent (they check what already exists), so a half-finished run is safe to repeat.
+ */
 function ensure_installed(PDO $pdo): void
 {
+    $current = '0';
     try {
-        $v = $pdo->query("SELECT value FROM meta WHERE name = 'schema_version'")->fetchColumn();
-        if ($v === SCHEMA_VERSION) return;
+        $current = (string)$pdo->query("SELECT value FROM meta WHERE name = 'schema_version'")->fetchColumn();
+        if ($current === SCHEMA_VERSION) return;
     } catch (PDOException) {
         // meta table missing: fresh database
     }
-    $sql = (string)file_get_contents(ROOT . '/database/schema.sql');
-    $sql = preg_replace('/^--.*$/m', '', $sql);
-    foreach (array_filter(array_map('trim', explode(';', $sql))) as $statement) {
-        $pdo->exec($statement);
+    $pdo->query("SELECT GET_LOCK('templato_migrate', 30)");
+    try {
+        $sql = (string)file_get_contents(ROOT . '/database/schema.sql');
+        $sql = preg_replace('/^--.*$/m', '', $sql);
+        foreach (array_filter(array_map('trim', explode(';', $sql))) as $statement) {
+            $pdo->exec($statement);
+        }
+        $seeded = $pdo->query("SELECT value FROM meta WHERE name = 'seeded'")->fetchColumn();
+        if (!$seeded) seed_content($pdo);
+        foreach (migrations() as $version => $migrate) {
+            if ((int)$current < $version) $migrate($pdo);
+        }
+        $pdo->prepare("REPLACE INTO meta (name, value) VALUES ('schema_version', ?)")->execute([SCHEMA_VERSION]);
+    } finally {
+        $pdo->query("SELECT RELEASE_LOCK('templato_migrate')");
     }
-    $seeded = $pdo->query("SELECT value FROM meta WHERE name = 'seeded'")->fetchColumn();
-    if (!$seeded) seed_content($pdo);
-    $pdo->prepare("REPLACE INTO meta (name, value) VALUES ('schema_version', ?)")->execute([SCHEMA_VERSION]);
+}
+
+function column_exists(PDO $pdo, string $table, string $column): bool
+{
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?');
+    $stmt->execute([$table, $column]);
+    return (bool)$stmt->fetchColumn();
+}
+
+function add_column(PDO $pdo, string $table, string $column, string $definition): void
+{
+    if (!column_exists($pdo, $table, $column)) $pdo->exec("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+}
+
+/** Schema changes after version 1, keyed by the version they bring the database to */
+function migrations(): array
+{
+    return [
+        2 => function (PDO $pdo): void {
+            // Users: roles and profile
+            add_column($pdo, 'users', 'role', "VARCHAR(20) NOT NULL DEFAULT 'admin'");
+            add_column($pdo, 'users', 'name', "VARCHAR(120) NOT NULL DEFAULT ''");
+            add_column($pdo, 'users', 'email', "VARCHAR(200) NOT NULL DEFAULT ''");
+            add_column($pdo, 'users', 'active', 'TINYINT(1) NOT NULL DEFAULT 1');
+            // Leads (contact form messages)
+            add_column($pdo, 'messages', 'status', "VARCHAR(20) NOT NULL DEFAULT 'new'");
+            add_column($pdo, 'messages', 'assigned_to', 'INT UNSIGNED NULL');
+            add_column($pdo, 'messages', 'phone', "VARCHAR(60) NOT NULL DEFAULT ''");
+            add_column($pdo, 'messages', 'value', 'INT NULL');
+            add_column($pdo, 'messages', 'source_page', "VARCHAR(255) NOT NULL DEFAULT ''");
+            add_column($pdo, 'messages', 'referrer', "VARCHAR(255) NOT NULL DEFAULT ''");
+            add_column($pdo, 'messages', 'utm', "VARCHAR(255) NOT NULL DEFAULT ''");
+            add_column($pdo, 'messages', 'sort_pos', 'INT NOT NULL DEFAULT 0');
+            add_column($pdo, 'messages', 'updated_at', 'DATETIME NULL');
+            $pdo->exec("CREATE TABLE IF NOT EXISTS lead_events (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                lead_id INT UNSIGNED NOT NULL,
+                user_id INT UNSIGNED NULL,
+                type VARCHAR(20) NOT NULL,
+                body TEXT NOT NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                KEY lead (lead_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            // Statistics (cookieless page views)
+            $pdo->exec("CREATE TABLE IF NOT EXISTS page_views (
+                id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                day DATE NOT NULL,
+                path VARCHAR(255) NOT NULL,
+                referrer_host VARCHAR(190) NOT NULL DEFAULT '',
+                utm_source VARCHAR(100) NOT NULL DEFAULT '',
+                utm_medium VARCHAR(100) NOT NULL DEFAULT '',
+                utm_campaign VARCHAR(100) NOT NULL DEFAULT '',
+                device VARCHAR(10) NOT NULL DEFAULT '',
+                country CHAR(2) NOT NULL DEFAULT '',
+                visitor CHAR(16) NOT NULL,
+                KEY day_path (day, path),
+                KEY day_visitor (day, visitor)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            // Cached API answers (Google reports) and the admin activity log
+            $pdo->exec("CREATE TABLE IF NOT EXISTS cache (
+                k VARCHAR(190) PRIMARY KEY,
+                v LONGTEXT NOT NULL,
+                expires_at DATETIME NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            $pdo->exec("CREATE TABLE IF NOT EXISTS activity (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                user_id INT UNSIGNED NULL,
+                action VARCHAR(40) NOT NULL,
+                subject VARCHAR(190) NOT NULL DEFAULT '',
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                KEY created (created_at)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+            // Existing messages: read ones count as "in progress", unread ones as "new"
+            $pdo->exec("UPDATE messages SET status = IF(is_read = 1, 'contacted', 'new'), updated_at = created_at WHERE updated_at IS NULL");
+            $pdo->exec("INSERT INTO lead_events (lead_id, type, body, created_at) SELECT id, 'created', 'Kontakt formasi orqali keldi', created_at FROM messages m WHERE NOT EXISTS (SELECT 1 FROM lead_events e WHERE e.lead_id = m.id)");
+        },
+    ];
+}
+
+/** Small key-value cache in the database (used for Google reports) */
+function cache_get(string $key): mixed
+{
+    $stmt = db()->prepare('SELECT v FROM cache WHERE k = ? AND expires_at > NOW()');
+    $stmt->execute([$key]);
+    $v = $stmt->fetchColumn();
+    return $v === false ? null : json_decode($v, true);
+}
+
+function cache_set(string $key, mixed $value, int $ttl): void
+{
+    db()->prepare('REPLACE INTO cache (k, v, expires_at) VALUES (?, ?, NOW() + INTERVAL ? SECOND)')->execute([$key, json_enc($value), $ttl]);
+}
+
+function cache_forget(string $prefix): void
+{
+    db()->prepare('DELETE FROM cache WHERE k LIKE ?')->execute([$prefix . '%']);
 }
 
 function seed_content(PDO $pdo): void

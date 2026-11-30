@@ -8,6 +8,28 @@ declare(strict_types=1);
 require_once __DIR__ . '/parts.php';
 
 function delay_d(string $s): array { return ['--d' => $s]; }
+
+/** schema.org BreadcrumbList from [[name, path], ...] */
+function breadcrumb_ld(array $items): array
+{
+    $list = [];
+    foreach (array_values($items) as $i => [$name, $path]) {
+        $list[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $name, 'item' => site_url($path)];
+    }
+    return ['@type' => 'BreadcrumbList', 'itemListElement' => $list];
+}
+
+/** Page SEO texts from Sozlamalar -> SEO, with defaults */
+function seo_text(string $key, string $default): string
+{
+    $v = trim((string)(settings()['seo'][$key] ?? ''));
+    return $v !== '' ? $v : $default;
+}
+
+function abs_url(string $u): string
+{
+    return str_starts_with($u, 'http') ? $u : site_url($u);
+}
 function delay_dl(string $s): array { return ['--dl' => $s]; }
 
 /* ---------- Home ---------- */
@@ -44,12 +66,23 @@ function page_home(): array
             . '</div><div class="agrid">' . implode('', array_map('article_card', $arts)) . '</div></section>';
     }
     $html .= '</div>';
-    return [$html, ['canonical' => '']];
+    $seo = settings()['seo'] ?? [];
+    return [$html, [
+        'canonical' => '/',
+        'fullTitle' => trim((string)($seo['homeTitle'] ?? '')) ?: null,
+        'description' => trim((string)($seo['homeDescription'] ?? '')) ?: null,
+        'preload' => $home['hero']['image'] ?? null,
+        'jsonld' => [[
+            '@type' => 'ItemList', 'name' => 'Latest Framer templates',
+            'itemListElement' => array_map(fn($t, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => site_url('/templates/' . $t['slug']), 'name' => $t['name']], $grid, array_keys($grid)),
+        ]],
+    ]];
 }
 
 function hero_html(array $h, int $count, ?array $featured, ?array $latest): string
 {
-    $html = '<div class="wrap"><section class="hero" id="top"><div class="hero-fig"><div class="ph"><img decoding="async" src="' . e($h['image'] ?? '') . '" alt="' . e(($featured['name'] ?? '') . ' template hero') . '" fetchpriority="high"/></div>';
+    $html = '<div class="wrap"><section class="hero" id="top"><div class="hero-fig"><div class="ph"><img decoding="async" src="' . e($h['image'] ?? '') . '" alt="' . e(($featured['name'] ?? 'Templato') . ' — premium Framer template') . '" fetchpriority="high"/>'
+        . (!empty($h['video']) ? '<video class="ph-v" muted loop playsinline preload="none" data-src="' . e($h['video']) . '" aria-hidden="true"></video>' : '') . '</div>';
     if ($featured) {
         $html .= '<a class="feat glass-d fade" style="--d:1.2s" href="/templates/' . e($featured['slug']) . '">' . logo_badge()
             . '<span><small>Featured template</small><b>' . e($featured['name']) . '</b></span><i><b>' . icon('arrow-up-right') . '</b><b aria-hidden="true">' . icon('arrow-up-right') . '</b></i></a>';
@@ -98,7 +131,7 @@ const FEATURE_ICONS = ['database' => 'database', 'phone' => 'smartphone', 'searc
 
 function bento_html(array $b, int $count): string
 {
-    $avs = implode('', array_map(fn($p) => '<img decoding="async" src="' . e($p) . '" alt=""/>', $b['avatars'] ?? []));
+    $avs = implode('', array_map(fn($p) => '<img decoding="async" loading="lazy" src="' . e($p) . '" alt=""/>', $b['avatars'] ?? []));
     $feats = '';
     foreach ($b['features'] ?? [] as $f) {
         $feats .= '<div class="feat-i">' . icon(FEATURE_ICONS[$f['icon'] ?? ''] ?? 'sparkles') . '<b>' . e($f['title'] ?? '') . '</b><span>' . e($f['text'] ?? '') . '</span></div>';
@@ -107,7 +140,7 @@ function bento_html(array $b, int $count): string
         . '<div class="bt a rv"><span class="gl a">' . logo_mark() . '</span><h2>' . e($b['title'] ?? '') . '</h2><div><p>' . e($b['text'] ?? '') . '</p>' . btn('Browse templates', ['href' => '/templates', 'variant' => 'light']) . '</div></div>'
         . '<div class="bt b rv" style="--dl:.08s"><div class="avs">' . $avs . '</div><div class="row"><span class="num">' . $count . '</span><small style="text-align:right">Templates<br/>on Framer</small></div></div>'
         . '<div class="bt c rv" style="--dl:.16s"><span class="trophy">' . icon('trophy') . e($b['highlightLabel'] ?? '') . '</span><div><span class="num">' . e($b['highlightValue'] ?? '') . '</span><p style="margin-top:10px">' . e($b['highlightText'] ?? '') . '</p></div></div>'
-        . '<div class="bt d rv" style="--dl:.12s"><img decoding="async" src="' . e($b['image'] ?? '') . '" alt=""/></div>'
+        . '<div class="bt d rv" style="--dl:.12s"><img decoding="async" loading="lazy" src="' . e($b['image'] ?? '') . '" alt=""/></div>'
         . '<div class="bt e rv" style="--dl:.2s"><span class="trophy">' . icon('rocket') . 'Launch service</span><div><span class="num">' . e($b['launchValue'] ?? '') . '</span><p style="margin-top:10px">' . e($b['launchText'] ?? '') . '</p></div></div>'
         . '<div class="bt f rv" style="--dl:.1s"><div class="f-head"><h3>' . e($b['featuresTitle'] ?? '') . '</h3></div><div class="feats">' . $feats . '</div></div>'
         . '</section>';
@@ -154,9 +187,14 @@ function page_templates(): array
         . band_cta('Found the one? We can launch it tomorrow.', 'Send your content and we set up the template, connect your domain and publish within one day.', 'See the launch service', '/launch')
         . '</div>';
     return [$html, [
-        'title' => 'Templates',
-        'description' => 'Browse every Templato Framer template: agency, AI and SaaS, e-commerce, architecture, real estate and portfolio.',
+        'fullTitle' => seo_text('templatesTitle', 'Framer Templates — Agency, AI, E-commerce, Portfolio | Templato'),
+        'description' => seo_text('templatesDescription', 'Browse every Templato Framer template: agency, AI and SaaS, e-commerce, architecture, real estate and portfolio. All free on the Framer Marketplace.'),
         'canonical' => '/templates',
+        'jsonld' => [
+            ['@type' => 'CollectionPage', '@id' => site_url('/templates#page'), 'url' => site_url('/templates'), 'name' => 'Framer Templates', 'isPartOf' => ['@id' => site_url('/#website')],
+                'mainEntity' => ['@type' => 'ItemList', 'numberOfItems' => $n, 'itemListElement' => array_map(fn($t, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => site_url('/templates/' . $t['slug']), 'name' => $t['name']], $all, array_keys($all))]],
+            breadcrumb_ld([['Home', '/'], ['Templates', '/templates']]),
+        ],
     ]];
 }
 
@@ -182,7 +220,7 @@ function page_template(string $slug): ?array
         . title_html(explode(' ', mb_strtoupper($t['name']))) . '</div>'
         . '<div><p class="lead fade" style="--d:.3s">' . e($t['sub']) . ($t['agent'] ? '. Ready as a Framer Agent template.' : '') . '</p><div class="btns fade" style="--d:.4s">' . $btns . '</div></div></div>';
 
-    $html = '<div class="wrap">' . page_hero('templates', $inner) . gallery_html($t['images'], $t['name']);
+    $html = '<div class="wrap">' . page_hero('templates', $inner) . gallery_html($t['images'], $t['name'], (string)($t['coverVideo'] ?? ''));
     $html .= '<section class="sec"><div class="dgrid"><div class="rv"><h2 class="h">About this template</h2><p class="lead-d">' . e($t['best']) . '</p><div class="desc">'
         . implode('', array_map(fn($p) => '<p>' . e($p) . '</p>', $t['description'])) . '</div>';
     if ($t['pages']) {
@@ -196,21 +234,36 @@ function page_template(string $slug): ?array
     $html .= band_cta('Want it live tomorrow?', 'Send us your content and we set this template up for you, connect your domain and publish within one day.', 'Start a 1-day launch', '/launch');
     $html .= '<section class="sec"><div class="sec-h"><h2 class="h rv">More templates</h2>' . btn('All templates', ['href' => '/templates', 'variant' => 'line', 'class' => 'rv'])
         . '</div><div class="tgrid">' . implode('', array_map('template_card', $related)) . '</div></section></div>';
+    $seo = $t['seo'] ?? [];
+    $product = array_filter([
+        '@type' => 'Product', '@id' => site_url('/templates/' . $t['slug'] . '#product'),
+        'name' => $t['name'] . ' — ' . $t['sub'], 'description' => $t['best'] . ' ' . implode(' ', $t['description']),
+        'image' => array_map('abs_url', array_slice($t['images'], 0, 6)) ?: null,
+        'url' => site_url('/templates/' . $t['slug']), 'category' => 'Framer template · ' . (TEMPLATE_GROUPS[$t['group']] ?? $t['cat']),
+        'brand' => ['@type' => 'Brand', 'name' => 'Templato'],
+        'offers' => $t['url'] ? ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD', 'availability' => 'https://schema.org/InStock', 'url' => $t['url'], 'seller' => ['@id' => site_url('/#organization')]] : null,
+        'subjectOf' => !empty($t['coverVideo']) ? ['@type' => 'VideoObject', 'name' => $t['name'] . ' preview', 'description' => $t['sub'], 'contentUrl' => abs_url($t['coverVideo']), 'thumbnailUrl' => abs_url($t['images'][0] ?? '/og.png'), 'uploadDate' => date('c', strtotime($t['updated_at']))] : null,
+    ]);
     return [$html, [
-        'title' => $t['name'] . ' — ' . $t['sub'],
-        'description' => $t['best'],
+        'title' => trim((string)($seo['title'] ?? '')) ?: $t['name'] . ' — ' . $t['sub'],
+        'description' => trim((string)($seo['description'] ?? '')) ?: $t['best'],
         'canonical' => '/templates/' . $t['slug'],
-        'image' => $t['images'][0] ?? null,
+        'image' => ($seo['image'] ?? '') ?: ($t['images'][0] ?? null),
+        'imageAlt' => $t['name'] . ' Framer template preview',
+        'noindex' => !empty($seo['noindex']),
+        'preload' => $t['images'][0] ?? null,
+        'jsonld' => [$product, breadcrumb_ld([['Home', '/'], ['Templates', '/templates'], [$t['name'], '/templates/' . $t['slug']]])],
     ]];
 }
 
 /** Main image with crossfade, arrows, thumbnails, keyboard arrows and swipe (behaviour in site.js) */
-function gallery_html(array $images, string $name): string
+function gallery_html(array $images, string $name, string $video = ''): string
 {
     $n = count($images);
     if (!$n) return '';
     $html = '<section class="gal clip" aria-label="' . e($name . ' gallery') . '" data-gallery="' . e(json_enc(array_values($images))) . '" data-name="' . e($name) . '">'
-        . '<div class="gal-main" tabindex="0" aria-roledescription="carousel"><img class="gal-cur" decoding="async" src="' . e($images[0]) . '" alt="' . e("$name preview 1 of $n") . '"/>';
+        . '<div class="gal-main" tabindex="0" aria-roledescription="carousel"><img class="gal-cur" decoding="async" fetchpriority="high" src="' . e($images[0]) . '" alt="' . e("$name Framer template preview 1 of $n") . '"/>'
+        . ($video !== '' ? '<video class="gal-v" muted loop playsinline preload="none" data-src="' . e($video) . '" aria-hidden="true"></video>' : '');
     if ($n > 1) {
         $html .= '<div class="gal-ui"><span class="gal-count" aria-live="polite">1 / ' . $n . '</span><span class="gal-nav">'
             . '<button class="gal-btn" aria-label="Previous image">' . icon('arrow-left') . '</button><button class="gal-btn" aria-label="Next image">' . icon('arrow-right') . '</button></span></div>';
@@ -260,10 +313,23 @@ function page_launch(): array
         $html .= faq_block($l['faqTitle'] ?? '', $l['faqIntro'] ?? '', array_map(fn($f) => [$f['q'] ?? '', $f['a'] ?? ''], $l['faq']));
     }
     $html .= band_cta($l['ctaTitle'] ?? '', $l['ctaText'] ?? '', 'Start your launch', '/contact') . '</div>';
+    $seo = $l['seo'] ?? [];
+    $desc = trim((string)($seo['description'] ?? '')) ?: 'Send your content and Templato sets up your Framer template, connects your domain and publishes your site within one day.';
+    $ld = [
+        ['@type' => 'Service', '@id' => site_url('/launch#service'), 'name' => 'Framer template launch in 1 day', 'serviceType' => 'Website setup and launch', 'description' => $desc,
+            'provider' => ['@id' => site_url('/#organization')], 'areaServed' => 'Worldwide', 'url' => site_url('/launch')],
+        breadcrumb_ld([['Home', '/'], ['Launch', '/launch']]),
+    ];
+    if (!empty($l['faq'])) {
+        $ld[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($f) => ['@type' => 'Question', 'name' => $f['q'] ?? '', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a'] ?? '']], $l['faq'])];
+    }
     return [$html, [
-        'title' => 'Launch in 1 day',
-        'description' => 'Send your content and Templato sets up your Framer template, connects your domain and publishes your site within one day.',
+        'title' => trim((string)($seo['title'] ?? '')) ?: 'Launch your Framer site in 1 day',
+        'description' => $desc,
         'canonical' => '/launch',
+        'image' => ($seo['image'] ?? '') ?: null,
+        'noindex' => !empty($seo['noindex']),
+        'jsonld' => $ld,
     ]];
 }
 
@@ -282,7 +348,7 @@ function page_articles(): array
     $html = '<div class="wrap">' . page_hero('articles', $inner) . '<div class="toolbar rv" data-articles><div class="chips" role="group" aria-label="Filter articles">' . $chips . '</div></div>';
     if ($n) {
         $f = $arts[0];
-        $html .= '<a class="feat-art rv" data-cur="Read" href="/articles/' . e($f['slug']) . '"><div class="im"><img decoding="async" src="' . e($f['cover']) . '" alt=""/></div><div>'
+        $html .= '<a class="feat-art rv" data-cur="Read" href="/articles/' . e($f['slug']) . '"><div class="im"><img decoding="async" src="' . e($f['cover']) . '" alt="' . e($f['title']) . '"/></div><div>'
             . article_meta($f) . '<h2>' . e($f['title']) . '</h2><p>' . e($f['excerpt']) . '</p></div></a>';
     }
     $html .= '<div class="agrid">';
@@ -291,9 +357,14 @@ function page_articles(): array
     }
     $html .= '</div></div>';
     return [$html, [
-        'title' => 'Articles',
-        'description' => 'Guides and notes on choosing, editing and launching Framer templates.',
+        'fullTitle' => seo_text('articlesTitle', 'Framer Guides and Articles | Templato'),
+        'description' => seo_text('articlesDescription', 'Guides and notes on choosing, editing and launching Framer templates: CMS, SEO, branding and one-day launches.'),
         'canonical' => '/articles',
+        'jsonld' => [
+            ['@type' => 'Blog', '@id' => site_url('/articles#blog'), 'url' => site_url('/articles'), 'name' => 'Templato articles', 'publisher' => ['@id' => site_url('/#organization')],
+                'blogPost' => array_map(fn($a) => ['@type' => 'BlogPosting', 'headline' => $a['title'], 'url' => site_url('/articles/' . $a['slug']), 'datePublished' => $a['date']], array_slice($arts, 0, 20))],
+            breadcrumb_ld([['Home', '/'], ['Articles', '/articles']]),
+        ],
     ]];
 }
 
@@ -305,16 +376,29 @@ function page_article(string $slug): ?array
     $inner = '<header class="ahead"><a class="back" href="/articles">' . icon('arrow-left') . 'All articles</a>' . article_meta($a)
         . '<h1 class="at">' . e($a['title']) . '</h1><p>' . e($a['excerpt']) . '</p></header>';
     $html = '<div class="pbar"></div><div class="wrap">' . page_hero('articles', $inner, 'art')
-        . '<article><div class="acover clip"><img decoding="async" src="' . e($a['cover']) . '" alt=""/></div><div class="prose" id="article-body">' . markdown($a['body']) . '</div></article>'
+        . '<article><div class="acover clip"><img decoding="async" fetchpriority="high" src="' . e($a['cover']) . '" alt="' . e($a['title']) . '"/></div><div class="prose" id="article-body">' . markdown($a['body']) . '</div></article>'
         . '<section class="sec"><div class="sec-h"><h2 class="h rv">Keep reading</h2>' . btn('All articles', ['href' => '/articles', 'variant' => 'line', 'class' => 'rv'])
         . '</div><div class="agrid">' . implode('', array_map('article_card', $related)) . '</div></section></div>';
+    $seo = $a['seo'] ?? [];
+    $modified = date('c', strtotime($a['updated_at']));
     return [$html, [
-        'title' => $a['title'],
-        'description' => $a['excerpt'],
+        'title' => trim((string)($seo['title'] ?? '')) ?: $a['title'],
+        'description' => trim((string)($seo['description'] ?? '')) ?: $a['excerpt'],
         'canonical' => '/articles/' . $a['slug'],
-        'image' => $a['cover'],
+        'image' => ($seo['image'] ?? '') ?: $a['cover'],
+        'imageAlt' => $a['title'],
         'type' => 'article',
-        'published' => $a['date'],
+        'published' => date('c', strtotime($a['date'] . ' 09:00:00')),
+        'modified' => $modified,
+        'noindex' => !empty($seo['noindex']),
+        'preload' => $a['cover'],
+        'jsonld' => [
+            ['@type' => 'BlogPosting', '@id' => site_url('/articles/' . $a['slug'] . '#article'), 'headline' => $a['title'], 'description' => $a['excerpt'],
+                'image' => [abs_url($a['cover'])], 'datePublished' => date('c', strtotime($a['date'] . ' 09:00:00')), 'dateModified' => $modified,
+                'author' => ['@type' => 'Organization', 'name' => 'Templato', 'url' => site_url('/')], 'publisher' => ['@id' => site_url('/#organization')],
+                'mainEntityOfPage' => site_url('/articles/' . $a['slug']), 'articleSection' => $a['category'], 'wordCount' => str_word_count(strip_tags(markdown($a['body']))), 'inLanguage' => 'en'],
+            breadcrumb_ld([['Home', '/'], ['Articles', '/articles'], [$a['title'], '/articles/' . $a['slug']]]),
+        ],
     ]];
 }
 
@@ -346,9 +430,13 @@ function page_contact(): array
         . '<a class="icard rv" style="--dl:.24s;min-height:0" href="' . e($s['framerProfile']) . '"><div class="row" style="align-items:center"><div><h3>Our Framer profile</h3><p>All templates on the Framer Marketplace</p></div><span class="ic">' . icon('arrow-up-right') . '</span></div></a></div>';
     $html = '<div class="wrap">' . page_hero('contact', $inner) . '<section class="sec"><div class="cgrid">' . $form . $side . '</div></section></div>';
     return [$html, [
-        'title' => 'Contact',
-        'description' => 'Contact Templato about a template setup, a one-day launch or a custom Framer site.',
+        'fullTitle' => seo_text('contactTitle', 'Contact Templato — Framer Template Setup and Launch'),
+        'description' => seo_text('contactDescription', 'Contact Templato about a template setup, a one-day launch or a custom Framer site. We reply by email with a clear quote.'),
         'canonical' => '/contact',
+        'jsonld' => [
+            ['@type' => 'ContactPage', 'url' => site_url('/contact'), 'name' => 'Contact Templato', 'about' => ['@id' => site_url('/#organization')]],
+            breadcrumb_ld([['Home', '/'], ['Contact', '/contact']]),
+        ],
     ]];
 }
 
@@ -372,8 +460,13 @@ function api_contact(): never
     $recent->execute([$ip]);
     if ((int)$recent->fetchColumn() >= 5) json_response(429, ['error' => 'Too many messages']);
 
-    db()->prepare('INSERT INTO messages (topic, name, email, message, ip) VALUES (?, ?, ?, ?, ?)')->execute([$topic, $name, $email, $message, $ip]);
+    $page = $clean($body['page'] ?? '', 255);
+    $referrer = $clean($body['referrer'] ?? '', 255);
+    $utm = $clean($body['utm'] ?? '', 255);
+    db()->prepare('INSERT INTO messages (topic, name, email, message, ip, source_page, referrer, utm, status, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, \'new\', NOW())')
+        ->execute([$topic, $name, $email, $message, $ip, $page, $referrer, $utm]);
     $id = (int)db()->lastInsertId();
+    db()->prepare('INSERT INTO lead_events (lead_id, type, body) VALUES (?, \'created\', ?)')->execute([$id, 'Kontakt formasi orqali keldi' . ($page !== '' ? ' (birinchi sahifa: ' . $page . ')' : '')]);
 
     $oneLine = fn($v) => preg_replace('/[\r\n]+/', ' ', $v);
     $subject = '=?UTF-8?B?' . base64_encode('Templato — ' . ($topic !== '' ? $oneLine($topic) : 'New message')) . '?=';
@@ -385,7 +478,8 @@ function api_contact(): never
         'Content-Transfer-Encoding: 8bit',
     ]);
     $to = (string)config('mail_to', settings()['email']);
-    $mailed = $to !== '' && @mail($to, $subject, "Topic: $topic\nName: $name\nEmail: $email\n\n$message", $headers);
+    $text = "Topic: $topic\nName: $name\nEmail: $email\n\n$message\n\n---\nFirst page: $page\nReferrer: $referrer\nUTM: $utm\nAdmin: " . site_url('/admin/leads/' . $id);
+    $mailed = $to !== '' && @mail($to, $subject, $text, $headers);
     if ($mailed) db()->prepare('UPDATE messages SET mailed = 1 WHERE id = ?')->execute([$id]);
     json_response(200, ['ok' => true]);
 }
@@ -396,22 +490,58 @@ function page_not_found(): array
 {
     $inner = '<div class="phero-b">' . title_html(['Page', 'not found'], '(404)') . '<div><p class="lead fade" style="--d:.3s">This page does not exist or has moved. The templates are still where you left them.</p>'
         . btn('Browse templates', ['href' => '/templates', 'class' => 'fade', 'style' => delay_d('.4s')]) . '</div></div>';
-    return ['<div class="wrap">' . page_hero(null, $inner) . '</div>', ['title' => 'Page not found', 'noindex' => true]];
+    return ['<div class="wrap">' . page_hero(null, $inner) . '</div>', ['title' => 'Page not found', 'noindex' => true, 'canonical' => '/404']];
+}
+
+/** Last change of any content, for the sitemap of the static pages */
+function content_updated(string $table): string
+{
+    $v = db()->query("SELECT MAX(updated_at) FROM $table")->fetchColumn();
+    return gmdate('c', $v ? strtotime((string)$v) : time());
 }
 
 function sitemap_xml(): string
 {
-    $now = gmdate('c');
-    $urls = [];
-    foreach (['', '/templates', '/launch', '/articles', '/contact'] as $p) $urls[] = [site_url($p), $now];
-    foreach (templates() as $t) $urls[] = [site_url('/templates/' . $t['slug']), gmdate('c', strtotime($t['updated_at']))];
-    foreach (articles() as $a) $urls[] = [site_url('/articles/' . $a['slug']), gmdate('c', strtotime($a['date']))];
-    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-    foreach ($urls as [$loc, $mod]) $xml .= '<url><loc>' . e($loc) . '</loc><lastmod>' . $mod . "</lastmod></url>\n";
+    $pagesMod = content_updated('pages');
+    $tplMod = max(content_updated('templates'), $pagesMod);
+    $artMod = content_updated('articles');
+    $urls = [
+        [site_url('/'), max($tplMod, $artMod), []],
+        [site_url('/templates'), $tplMod, []],
+        [site_url('/launch'), $pagesMod, []],
+        [site_url('/articles'), $artMod, []],
+        [site_url('/contact'), $pagesMod, []],
+    ];
+    foreach (templates() as $t) {
+        if (!empty($t['seo']['noindex'])) continue;
+        $urls[] = [site_url('/templates/' . $t['slug']), gmdate('c', strtotime($t['updated_at'])), array_map(fn($i) => [abs_url($i), $t['name'] . ' Framer template'], array_slice($t['images'], 0, 8))];
+    }
+    foreach (articles() as $a) {
+        if (!empty($a['seo']['noindex'])) continue;
+        $urls[] = [site_url('/articles/' . $a['slug']), gmdate('c', strtotime($a['updated_at'])), $a['cover'] ? [[abs_url($a['cover']), $a['title']]] : []];
+    }
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
+    foreach ($urls as [$loc, $mod, $images]) {
+        $xml .= '<url><loc>' . e($loc) . '</loc><lastmod>' . $mod . '</lastmod>';
+        foreach ($images as [$src]) $xml .= '<image:image><image:loc>' . e($src) . '</image:loc></image:image>';
+        $xml .= "</url>\n";
+    }
     return $xml . '</urlset>';
+}
+
+/** RSS feed of the articles (/feed.xml) */
+function feed_xml(): string
+{
+    $items = '';
+    foreach (array_slice(articles(), 0, 30) as $a) {
+        $items .= '<item><title>' . e($a['title']) . '</title><link>' . e(site_url('/articles/' . $a['slug'])) . '</link><guid isPermaLink="true">' . e(site_url('/articles/' . $a['slug'])) . '</guid>'
+            . '<pubDate>' . date(DATE_RSS, strtotime($a['date'] . ' 09:00:00')) . '</pubDate><category>' . e($a['category']) . '</category><description>' . e($a['excerpt']) . '</description></item>';
+    }
+    return '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Templato articles</title><link>' . e(site_url('/articles')) . '</link>'
+        . '<atom:link href="' . e(site_url('/feed.xml')) . '" rel="self" type="application/rss+xml"/><description>Guides on choosing, editing and launching Framer templates.</description><language>en</language>' . $items . '</channel></rss>';
 }
 
 function robots_txt(): string
 {
-    return "User-Agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: " . site_url('/sitemap.xml') . "\n";
+    return "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: " . site_url('/sitemap.xml') . "\n";
 }

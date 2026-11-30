@@ -22,6 +22,31 @@ function render_fields(array $schema, array $values, string $prefix, array $erro
     return $html;
 }
 
+/**
+ * Top-level form layout: plain fields share one card, every group gets its own card with a heading.
+ * Groups marked 'collapsed' start folded (SEO, advanced).
+ */
+function render_sections(array $schema, array $values, array $errors): string
+{
+    $html = '';
+    $plain = [];
+    $flush = function () use (&$plain, &$html, $values, $errors) {
+        if ($plain) $html .= '<section class="card form-card">' . render_fields($plain, $values, 'f', $errors) . '</section>';
+        $plain = [];
+    };
+    foreach ($schema as $key => $f) {
+        if ($f['type'] !== 'group') { $plain[$key] = $f; continue; }
+        $flush();
+        $v = is_array($values[$key] ?? null) ? $values[$key] : [];
+        $hasErr = (bool)array_filter(array_keys($errors), fn($k) => str_starts_with((string)$k, $key . '.'));
+        $open = empty($f['collapsed']) || $hasErr;
+        $html .= '<details class="card form-card sect"' . ($open ? ' open' : '') . '><summary><span><b>' . e($f['label']) . '</b>' . (!empty($f['help']) ? '<small>' . e($f['help']) . '</small>' : '') . '</span>' . icon('chevron-down') . '</summary>'
+            . '<div class="sect-b">' . render_fields($f['fields'], $v, 'f[' . $key . ']', $errors, 0, $key) . '</div></details>';
+    }
+    $flush();
+    return $html;
+}
+
 function field_label(array $f, ?string $for = null): string
 {
     $req = !empty($f['required']) ? ' <em class="req" title="Majburiy">*</em>' : '';
@@ -56,14 +81,14 @@ function render_field(array $f, mixed $value, string $name, array $errors, int $
             $type = $f['type'] === 'url' ? 'url' : 'text';
             $extra = $f['type'] === 'slug' ? ' data-slug-from="' . e($f['from'] ?? '') . '" pattern="[a-z0-9]+(-[a-z0-9]+)*" spellcheck="false"' : '';
             if (($f['from'] ?? '') === '' && $f['type'] !== 'slug') $extra = '';
-            $input = '<input id="' . e($id) . '" type="' . $type . '" name="' . e($name) . '" value="' . e((string)$value) . '"' . $req . $extra . ' data-key="' . e(basename(str_replace(['[', ']'], ['/', ''], $name))) . '"/>';
+            $input = '<input id="' . e($id) . '" type="' . $type . '" name="' . e($name) . '" value="' . e((string)$value) . '"' . $req . $extra . (isset($f['max']) ? ' data-max="' . (int)$f['max'] . '"' : '') . ' data-key="' . e(basename(str_replace(['[', ']'], ['/', ''], $name))) . '"/>';
             return '<div class="' . $cls . '">' . field_label($f, $id) . $input . field_help($f) . $err . '</div>';
         case 'number':
             return '<div class="' . $cls . '">' . field_label($f, $id) . '<input id="' . e($id) . '" type="number" name="' . e($name) . '" value="' . e($value === null ? '' : (string)$value) . '"' . $req . '/>' . field_help($f) . $err . '</div>';
         case 'date':
             return '<div class="' . $cls . '">' . field_label($f, $id) . '<input id="' . e($id) . '" type="date" name="' . e($name) . '" value="' . e((string)($value ?: date('Y-m-d'))) . '"' . $req . '/>' . field_help($f) . $err . '</div>';
         case 'textarea':
-            return '<div class="' . $cls . '">' . field_label($f, $id) . '<textarea id="' . e($id) . '" name="' . e($name) . '" rows="3"' . $req . '>' . e((string)$value) . '</textarea>' . field_help($f) . $err . '</div>';
+            return '<div class="' . $cls . '">' . field_label($f, $id) . '<textarea id="' . e($id) . '" name="' . e($name) . '" rows="3"' . $req . (isset($f['max']) ? ' data-max="' . (int)$f['max'] . '"' : '') . '>' . e((string)$value) . '</textarea>' . field_help($f) . $err . '</div>';
         case 'markdown':
             return '<div class="' . $cls . '">' . field_label($f, $id)
                 . '<div class="md-tabs"><button type="button" class="on" data-md="write">Yozish</button><button type="button" data-md="preview">Ko\'rib chiqish</button></div>'
@@ -95,10 +120,15 @@ function render_field(array $f, mixed $value, string $name, array $errors, int $
             }
             $tpl = repeater_item($f, [], $name . '[' . $ph . ']', [], $depth, '');
             return '<div class="' . $cls . ' repeater" data-ph="' . e($ph) . '">' . field_label($f) . field_help($f) . $err
-                . '<div class="rep-items">' . $items . '</div><template>' . $tpl . '</template>'
+                . '<div class="rep-items" data-sortable>' . $items . '</div><template>' . $tpl . '</template>'
                 . '<button type="button" class="b ghost add">' . icon('plus') . e(($f['item'] ?? 'Element') . ' qo\'shish') . '</button></div>';
     }
     return '';
+}
+
+function grip(): string
+{
+    return '<span class="grip" title="Sudrab tartibni o\'zgartiring" aria-hidden="true">' . icon('grip-vertical') . '</span>';
 }
 
 function item_tools(): string
@@ -109,7 +139,7 @@ function item_tools(): string
 function repeater_item(array $f, array $item, string $name, array $errors, int $depth, string $path): string
 {
     $title = (string)($item[$f['title_field'] ?? ''] ?? '');
-    return '<div class="rep-item"><div class="rep-h"><button type="button" class="rep-toggle">' . e($title !== '' ? $title : ($f['item'] ?? 'Element')) . '</button>' . item_tools() . '</div>'
+    return '<div class="rep-item"><div class="rep-h">' . grip() . '<button type="button" class="rep-toggle">' . e($title !== '' ? $title : ($f['item'] ?? 'Element')) . '</button>' . item_tools() . '</div>'
         . '<div class="rep-b" data-title-field="' . e($f['title_field'] ?? '') . '">' . render_fields($f['fields'], $item, $name, $errors, $depth + 1, $path) . '</div></div>';
 }
 
@@ -124,11 +154,16 @@ function list_widget(array $f, array $values, string $name): string
                 ? '<textarea name="' . e($n) . '" rows="3">' . e($v) . '</textarea>'
                 : '<input type="text" name="' . e($n) . '" value="' . e($v) . '"/>',
         };
-        return '<div class="li">' . $input . item_tools() . '</div>';
+        return '<div class="li">' . grip() . $input . item_tools() . '</div>';
     };
     $items = implode('', array_map(fn($v) => $row((string)$v), $values));
     $label = $f['type'] === 'images' ? 'Rasm qo\'shish' : (($f['item'] ?? 'Element') . ' qo\'shish');
-    return '<div class="list"><div class="list-items' . ($f['type'] === 'images' ? ' grid' : '') . '">' . $items . '</div><template>' . $row('') . '</template>'
+    if ($f['type'] === 'images') {
+        return '<div class="list" data-drop-images><div class="list-items grid" data-sortable>' . $items . '</div><template>' . $row('') . '</template>'
+            . '<label class="dropzone small" tabindex="0">' . icon('images') . '<span><b>Rasmlarni shu yerga tashlang</b> yoki bosib tanlang. Bir nechtasini birdaniga tanlash mumkin.</span>'
+            . '<input type="file" accept="image/webp,image/jpeg,image/png,image/gif,image/avif" multiple hidden/></label><div class="dz-progress"></div></div>';
+    }
+    return '<div class="list"><div class="list-items" data-sortable>' . $items . '</div><template>' . $row('') . '</template>'
         . '<button type="button" class="b ghost add">' . icon('plus') . e($label) . '</button></div>';
 }
 
