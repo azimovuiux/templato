@@ -20,10 +20,11 @@ function admin_users(): never
 {
     $me = admin_user();
     $rows = '';
-    foreach (db()->query('SELECT id, username, name, email, role, active, last_login_at FROM users ORDER BY active DESC, role, username')->fetchAll() as $u) {
+    foreach (db()->query('SELECT id, username, name, email, role, active, last_login_at, totp_enabled FROM users ORDER BY active DESC, role, username')->fetchAll() as $u) {
         $initial = mb_strtoupper(mb_substr($u['name'] ?: $u['username'], 0, 1));
         $rows .= '<a class="urow' . ((int)$u['active'] ? '' : ' off') . '" href="/admin/users/' . (int)$u['id'] . '"><span class="av">' . e($initial) . '</span>'
             . '<span class="umain"><b>' . e($u['name'] ?: $u['username']) . ((int)$u['id'] === $me['id'] ? ' <small class="muted">(siz)</small>' : '') . '</b><small>@' . e($u['username']) . ($u['email'] ? ' · ' . e($u['email']) : '') . '</small></span>'
+            . ((int)$u['totp_enabled'] ? '<span class="pill ok" title="Ikki bosqichli tekshiruv yoqilgan">2FA</span>' : '<span class="pill" title="Ikki bosqichli tekshiruv yoqilmagan">2FA yo\'q</span>')
             . role_pill($u['role']) . '<small class="muted">' . ((int)$u['active'] ? ($u['last_login_at'] ? 'Kirgan: ' . e(ago($u['last_login_at'])) : 'Hali kirmagan') : 'O\'chirilgan') . '</small>'
             . '<span class="ib">' . icon('chevron-right') . '</span></a>';
     }
@@ -40,7 +41,7 @@ function admin_user_edit(?int $id): never
     $me = admin_user();
     $u = ['username' => '', 'name' => '', 'email' => '', 'role' => 'editor', 'active' => 1];
     if ($id) {
-        $stmt = db()->prepare('SELECT id, username, name, email, role, active, created_at, last_login_at FROM users WHERE id = ?');
+        $stmt = db()->prepare('SELECT id, username, name, email, role, active, created_at, last_login_at, totp_enabled FROM users WHERE id = ?');
         $stmt->execute([$id]);
         $u = $stmt->fetch();
         if (!$u) redirect('/admin/users');
@@ -97,9 +98,13 @@ function admin_user_edit(?int $id): never
         . '<div class="field"><label class="check"><input type="hidden" name="active" value="0"/><input type="checkbox" name="active" value="1"' . ((int)$u['active'] ? ' checked' : '') . '/> Faol (admin panelga kira oladi)</label></div>'
         . '<div class="row-end"><button class="b primary" type="submit">' . icon('check') . 'Saqlash</button></div></form>';
     $meta = $id ? '<p class="help">Yaratilgan: ' . e(fmt_dt($u['created_at'] ?? null)) . ' · Oxirgi kirish: ' . e(fmt_dt($u['last_login_at'] ?? null) ?: '—') . '</p>' : '';
+    $tfa = $id && !empty($u['totp_enabled']) && $id !== $me['id']
+        ? '<form method="post" action="/admin/users/' . $id . '/reset-2fa" class="danger-zone" data-confirm="Bu foydalanuvchining 2FA sini o\'chirasizmi? Faqat telefoni yo\'qolgan bo\'lsa qiling.">' . csrf_field()
+            . '<div><b>2FA yoqilgan</b><p class="help">Telefoni yo\'qolgan bo\'lsa, 2FA ni o\'chiring; u keyin profilidan qayta yoqadi.</p></div><button class="b danger" type="submit">2FA ni o\'chirish</button></form>'
+        : '';
     $delete = $id && $id !== $me['id'] ? '<form method="post" action="/admin/users/' . $id . '/delete" class="danger-zone" data-confirm="Foydalanuvchini o\'chirasizmi?">' . csrf_field()
         . '<div><b>O\'chirish</b><p class="help">Vaqtincha to\'xtatish uchun "Faol" belgisini olib qo\'yish kifoya.</p></div><button class="b danger" type="submit">' . icon('trash-2') . 'O\'chirish</button></form>' : '';
-    send_admin(admin_page($title, back_link('/admin/users', 'Foydalanuvchilar') . page_head($title, '', $meta) . $form . $delete), $errors ? 422 : 200);
+    send_admin(admin_page($title, back_link('/admin/users', 'Foydalanuvchilar') . page_head($title, '', $meta) . $form . $tfa . $delete), $errors ? 422 : 200);
 }
 
 function admin_user_delete(int $id): never
@@ -161,7 +166,13 @@ function admin_account(): never
         . '<div class="grid2"><div class="' . $cls('new') . '"><label class="lbl" for="n">Yangi parol</label><input id="n" type="password" name="new" autocomplete="new-password" minlength="10"/>' . $err('new') . '</div>'
         . '<div class="' . $cls('new2') . '"><label class="lbl" for="n2">Takrorlang</label><input id="n2" type="password" name="new2" autocomplete="new-password" minlength="10"/>' . $err('new2') . '</div></div>'
         . '<div class="row-end"><button class="b primary" type="submit">' . icon('check') . 'Saqlash</button></div></form>';
-    send_admin(admin_page('Profil', page_head('Mening profilim') . $form), $errors ? 422 : 200);
+    $st = db()->prepare('SELECT totp_enabled FROM users WHERE id = ?');
+    $st->execute([$me['id']]);
+    $on = (bool)$st->fetchColumn();
+    $tfa = '<a class="card tfa-card narrow-form" href="/admin/account/2fa"><span class="tile-i">' . icon('shield-check') . '</span><span><b>Ikki bosqichli tekshiruv (2FA)</b><small>'
+        . ($on ? 'Yoqilgan. Boshqarish uchun bosing.' : 'Yoqilmagan. Authenticator ilovasi bilan hisobingizni himoyalang — tavsiya qilinadi.') . '</small></span>'
+        . ($on ? '<span class="pill ok">Yoqilgan</span>' : '<span class="pill st-proposal">Yoqing</span>') . '</a>';
+    send_admin(admin_page('Profil', page_head('Mening profilim') . $tfa . $form), $errors ? 422 : 200);
 }
 
 const ACTIVITY_LABELS = [
@@ -173,7 +184,7 @@ const ACTIVITY_LABELS = [
     'page_save' => 'Sahifa saqlandi', 'integrations_save' => 'Integratsiyalar saqlandi',
     'lead_status' => 'Lead holati', 'lead_assign' => 'Lead biriktirildi', 'lead_note' => 'Lead\'ga izoh', 'messages_delete' => 'Lead o\'chirildi', 'leads_bulk' => 'Lead\'lar o\'zgardi',
     'user_save' => 'Foydalanuvchi saqlandi', 'user_create' => 'Foydalanuvchi yaratildi', 'user_delete' => 'Foydalanuvchi o\'chirildi',
-    'sitemap_submit' => 'Sitemap Google\'ga yuborildi', 'leads_export' => 'Lead\'lar eksport qilindi',
+    'sitemap_submit' => 'Sitemap Google\'ga yuborildi', '2fa_on' => '2FA yoqildi', '2fa_off' => '2FA o\'chirildi', '2fa_codes' => 'Yangi zaxira kodlar', '2fa_reset' => '2FA admin tomonidan o\'chirildi', 'leads_export' => 'Lead\'lar eksport qilindi',
 ];
 
 function activity_label(string $action): string

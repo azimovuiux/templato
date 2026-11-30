@@ -43,22 +43,22 @@ function admin_login(): never
         $password = (string)($_POST['password'] ?? '');
         if (too_many_attempts()) {
             $error = 'Juda ko\'p urinish. 15 daqiqadan keyin qayta urinib ko\'ring.';
+        } elseif (!captcha_ok((string)($_POST['captcha'] ?? ''))) {
+            $error = 'Rasmdagi belgilar noto\'g\'ri. Yangi rasmdagi belgilarni kiriting.';
         } else {
-            $stmt = db()->prepare('SELECT id, password_hash, active FROM users WHERE username = ?');
+            $stmt = db()->prepare('SELECT id, password_hash, active, totp_enabled FROM users WHERE username = ?');
             $stmt->execute([$username]);
             $row = $stmt->fetch();
             if ($row && password_verify($password, $row['password_hash']) && (int)$row['active']) {
-                session_regenerate_id(true);
-                $_SESSION['uid'] = (int)$row['id'];
-                unset($_SESSION['csrf']);
-                db()->prepare('DELETE FROM login_attempts WHERE ip = ?')->execute([client_ip()]);
-                db()->prepare('UPDATE users SET last_login_at = NOW() WHERE id = ?')->execute([$row['id']]);
                 if (password_needs_rehash($row['password_hash'], PASSWORD_DEFAULT)) {
                     db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')->execute([password_hash($password, PASSWORD_DEFAULT), $row['id']]);
                 }
-                set_staff_cookie(true);
-                log_activity('login');
-                redirect($next);
+                if ((int)$row['totp_enabled']) {
+                    session_regenerate_id(true);
+                    $_SESSION['pending'] = ['uid' => (int)$row['id'], 'next' => $next, 't' => time()];
+                    redirect('/admin/2fa');
+                }
+                complete_login((int)$row['id'], $next);
             }
             db()->prepare('INSERT INTO login_attempts (ip) VALUES (?)')->execute([client_ip()]);
             usleep(400000);
@@ -68,6 +68,7 @@ function admin_login(): never
     $form = '<form method="post" class="stack">' . csrf_field() . '<input type="hidden" name="next" value="' . e($next) . '"/>'
         . '<div class="field"><label class="lbl" for="u">Login</label><input id="u" name="username" autocomplete="username" required value="' . e($username) . '" autofocus/></div>'
         . '<div class="field"><label class="lbl" for="p">Parol</label><input id="p" type="password" name="password" autocomplete="current-password" required/></div>'
+        . captcha_field()
         . '<button class="b primary lg" type="submit">Kirish</button></form>';
     send_admin(admin_page('Kirish', auth_box('Admin panelga kirish', 'Templato saytini boshqarish.', $form, $error), false));
 }
@@ -94,6 +95,7 @@ function admin_setup(): never
         $username = str_in($_POST['username'] ?? '', 60);
         $password = (string)($_POST['password'] ?? '');
         if (too_many_attempts()) $error = 'Juda ko\'p urinish. 15 daqiqadan keyin qayta urinib ko\'ring.';
+        elseif (!captcha_ok((string)($_POST['captcha'] ?? ''))) $error = 'Rasmdagi belgilar noto\'g\'ri.';
         elseif (!hash_equals($key, (string)($_POST['setup_key'] ?? ''))) {
             db()->prepare('INSERT INTO login_attempts (ip) VALUES (?)')->execute([client_ip()]);
             $error = 'Sozlash kaliti noto\'g\'ri (config.php dagi setup_key).';
@@ -102,12 +104,8 @@ function admin_setup(): never
         elseif ($password !== ($_POST['password2'] ?? '')) $error = 'Parollar bir xil emas.';
         else {
             db()->prepare("INSERT INTO users (username, password_hash, role) VALUES (?, ?, 'admin')")->execute([$username, password_hash($password, PASSWORD_DEFAULT)]);
-            session_regenerate_id(true);
-            $_SESSION['uid'] = (int)db()->lastInsertId();
-            unset($_SESSION['csrf']);
-            set_staff_cookie(true);
-            flash('Hisob yaratildi. Xush kelibsiz!');
-            redirect('/admin');
+            flash('Hisob yaratildi. Xavfsizlik uchun Profil → Ikki bosqichli tekshiruv (2FA) ni yoqing.');
+            complete_login((int)db()->lastInsertId(), '/admin');
         }
     }
     $form = '<form method="post" class="stack">' . csrf_field()
@@ -115,6 +113,7 @@ function admin_setup(): never
         . '<div class="field"><label class="lbl" for="u">Login</label><input id="u" name="username" autocomplete="username" required value="' . e($username) . '"/></div>'
         . '<div class="field"><label class="lbl" for="p">Parol (kamida 10 belgi)</label><input id="p" type="password" name="password" autocomplete="new-password" minlength="10" required/></div>'
         . '<div class="field"><label class="lbl" for="p2">Parolni takrorlang</label><input id="p2" type="password" name="password2" autocomplete="new-password" minlength="10" required/></div>'
+        . captcha_field()
         . '<button class="b primary lg" type="submit">Hisob yaratish</button></form>';
     send_admin(admin_page('Sozlash', auth_box('Birinchi sozlash', 'Admin hisobini yarating. Bu sahifa faqat birinchi hisob yaratilguncha ishlaydi.', $form, $error), false));
 }

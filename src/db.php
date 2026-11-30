@@ -6,7 +6,7 @@
  */
 declare(strict_types=1);
 
-const SCHEMA_VERSION = '2';
+const SCHEMA_VERSION = '3';
 
 function db(): PDO
 {
@@ -138,6 +138,13 @@ function migrations(): array
             // Existing messages: read ones count as "in progress", unread ones as "new"
             $pdo->exec("UPDATE messages SET status = IF(is_read = 1, 'contacted', 'new'), updated_at = created_at WHERE updated_at IS NULL");
             $pdo->exec("INSERT INTO lead_events (lead_id, type, body, created_at) SELECT id, 'created', 'Kontakt formasi orqali keldi', created_at FROM messages m WHERE NOT EXISTS (SELECT 1 FROM lead_events e WHERE e.lead_id = m.id)");
+        },
+        3 => function (PDO $pdo): void {
+            // Two-factor authentication (authenticator apps)
+            add_column($pdo, 'users', 'totp_secret', 'VARCHAR(64) NULL');
+            add_column($pdo, 'users', 'totp_enabled', 'TINYINT(1) NOT NULL DEFAULT 0');
+            add_column($pdo, 'users', 'totp_last_step', 'BIGINT NULL');
+            add_column($pdo, 'users', 'recovery_codes', 'TEXT NULL');
         },
     ];
 }

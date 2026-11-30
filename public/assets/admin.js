@@ -509,3 +509,30 @@
     svg.addEventListener('blur', hide)
   })
 })()
+
+/* Login security: captcha refresh, 2FA QR code, copy recovery codes */
+;(function () {
+  'use strict'
+  var doc = document
+  doc.addEventListener('click', function (e) {
+    var r = e.target.closest('[data-captcha-refresh]')
+    if (r) {
+      var img = doc.querySelector('[data-captcha]')
+      img.src = '/admin/captcha?' + Date.now()
+      var inp = doc.getElementById('cap'); if (inp) { inp.value = ''; inp.focus() }
+    }
+    var c = e.target.closest('[data-copy-codes]')
+    if (c) {
+      var text = Array.prototype.map.call(doc.querySelectorAll('.rcodes code'), function (x) { return x.textContent }).join('\n')
+      navigator.clipboard.writeText('Templato admin zaxira kodlari:\n' + text).then(function () { c.lastChild.textContent = ' Nusxalandi' })
+    }
+  })
+  addEventListener('load', function () {
+    var box = doc.querySelector('[data-qr]')
+    if (!box || typeof window.qrcode !== 'function') return
+    var qr = window.qrcode(0, 'M')
+    qr.addData(box.dataset.qr)
+    qr.make()
+    box.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 3, scalable: true })
+  })
+})()

@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/admin_schema.php';
 require __DIR__ . '/admin_forms.php';
-foreach (['ui', 'auth', 'content', 'import', 'leads', 'stats', 'users', 'media'] as $part) {
+foreach (['ui', 'auth', 'security', 'content', 'import', 'leads', 'stats', 'users', 'media'] as $part) {
     require __DIR__ . '/admin/' . $part . '.php';
 }
 
@@ -134,10 +134,13 @@ function json_body(): array
 function admin_dispatch(string $path): void
 {
     start_session();
-    if (is_post()) check_csrf();
+    enforce_session_limits();
     $path = '/' . trim($path, '/');
+    if ($path === '/captcha') admin_captcha_image();
+    if (is_post()) check_csrf();
 
     if ($path === '/login') admin_login();
+    if ($path === '/2fa') admin_2fa();
     if ($path === '/setup') admin_setup();
     if ($path === '/logout' && is_post()) admin_logout();
 
@@ -187,6 +190,8 @@ function admin_dispatch(string $path): void
         '#^/users/(\d+)/delete$#' => fn($m) => (require_perm('users') ?: admin_user_delete((int)$m[1])),
         '#^/activity$#' => fn() => (require_perm('users') ?: admin_activity()),
         '#^/account$#' => fn() => admin_account(),
+        '#^/account/2fa$#' => fn() => admin_account_2fa(),
+        '#^/users/(\d+)/reset-2fa$#' => fn($m) => (require_perm('users') ?: admin_user_reset_2fa((int)$m[1])),
     ];
     foreach ($routes as $pattern => $handler) {
         if (preg_match($pattern, $path, $m)) {

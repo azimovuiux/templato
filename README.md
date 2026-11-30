@@ -97,6 +97,9 @@ va http://localhost:8000 ni oching.
 ## Xavfsizlik
 
 - Parollar `password_hash` bilan saqlanadi; 15 daqiqada 8 ta noto'g'ri urinishdan keyin login vaqtincha bloklanadi.
+- Login va birinchi sozlash sahifasida rasmli captcha (serverning o'zida GD bilan chiziladi, tashqi xizmat yo'q).
+- Ikki bosqichli tekshiruv (2FA): har bir foydalanuvchi Profil'da authenticator ilovasini ulaydi (Google Authenticator, Microsoft Authenticator, 2FAS); 8 ta bir martalik zaxira kod beriladi. Telefon yo'qolsa, admin foydalanuvchining 2FA sini o'chira oladi.
+- Sessiya 2 soat harakatsizlikdan keyin va kirgandan 12 soat o'tib avtomatik tugaydi.
 - Har bir admin formasi CSRF token bilan himoyalangan; admin sessiya cookie'si faqat `/admin` uchun, `HttpOnly`.
 - Yuklanadigan fayllar turi tekshiriladi (WebP, JPG, PNG, GIF, AVIF, MP4, WebM). `uploads` papkasida skript ishga tushmaydi.
 - Kontakt formasi bitta IP'dan 10 daqiqada 5 tadan ortiq xabar qabul qilmaydi.

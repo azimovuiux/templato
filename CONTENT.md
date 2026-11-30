@@ -10,6 +10,10 @@ Admin panel: **https://templato.cv/admin**. O'zgarishlar saqlangan zahoti saytda
 | **Muharrir** | Template, maqola, bosh sahifa, Launch sahifasi va lead'lar |
 | **Menejer** | Lead'lar va statistika (kontentni o'zgartira olmaydi) |
 
+**Xavfsizlik (har bir foydalanuvchi uchun tavsiya qilinadi):** **Profil → Ikki bosqichli tekshiruv (2FA)**. Telefonga Google Authenticator yoki shunga o'xshash ilovani o'rnating, QR kodni skanerlang va 6 xonali kodni kiriting. Shundan keyin har kirishda parol va ilova kodi so'raladi. Berilgan 8 ta zaxira kodni xavfsiz joyga yozib qo'ying: telefon yo'qolsa, ular bilan kirasiz. Agar zaxira kodlar ham yo'qolsa, admin **Foydalanuvchilar → (foydalanuvchi) → 2FA ni o'chirish** ni bosadi.
+
+Login sahifasida rasmli captcha bor: rasmdagi 5 ta belgini kiriting (o'qib bo'lmasa, ↻ tugmasi yangi rasm beradi). 2 soat harakatsiz qolsangiz, admin avtomatik chiqaradi.
+
 Foydalanuvchi qo'shish: **Foydalanuvchilar → Yangi foydalanuvchi**. Vaqtincha to'xtatish uchun "Faol" belgisini oling. Kim nimani o'zgartirgani **Foydalanuvchilar → Faoliyat jurnali** da.
 
 ## Template'lar
