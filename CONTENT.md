@@ -49,7 +49,10 @@ Jadvaldagi ustunlar: `name, slug, sub, group, cat, agent, url, live, best, descr
 
 **Maqolalar → Yangi maqola.** Matnda: `## Sarlavha`, `**qalin**`, `*kursiv*`, `[havola](https://...)`, `- ro'yxat`, `1. ro'yxat`, `> iqtibos`. "Ko'rib chiqish" natijani ko'rsatadi. Matn ichiga rasm uchun "Rasm yuklab, matnga qo'shish" tugmasi bor. Har bir maqolada SEO bo'limi ham bor.
 
-## Bosh sahifa va Launch sahifasi
+## Bosh sahifa, Launch sahifasi va Sozlamalar
+
+Menyudan ochganda avval **bo'limlar ro'yxati** chiqadi, saytdagi tartibda: har bir bo'limning kichik rasmi, saytdagi joyi va hozir nima turgani. Bo'limni bossangiz, **faqat o'sha qism** tahrir uchun ochiladi. O'ng tomonda saytning aynan shu joyi ko'rinib turadi. Tepadagi qatordan boshqa bo'limga o'tish mumkin. Saqlagandan keyin ro'yxatga qaytasiz va saqlangan bo'lim yashil bilan belgilanadi. Avtomatik bo'limlar (template nomlari lentasi, oxirgi maqolalar) ham ro'yxatda turadi, ular qayerdan boshqarilishini ko'rsatadi.
+
 
 - **Bosh sahifa → Hero:** avval **Hero template'i** ni tanlang (bosing, qidiring, rasmni bosing). Hero'da butun ekran bo'ylab rasm chiqadi, ustida yengil qoraytirish bor. Nima chiqishi: video yuklasangiz video, rasm yuklasangiz rasm, hech narsa yuklamasangiz tanlangan template'ning birinchi rasmi. Pastdagi "Saytda hozir shunday ko'rinadi" oynasi buni darhol ko'rsatadi.
 - **Bosh sahifa (boshqa bo'limlar):** "Just released" kartasi, manifest, bento, xizmatlar, "Latest templates" ro'yxati (sudrab tartiblanadi).

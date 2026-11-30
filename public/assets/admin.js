@@ -463,6 +463,24 @@
     render()
   })
 
+  /* Section editor: the real site, scaled down and scrolled to this section */
+  $$('[data-site-preview]').forEach(function (box) {
+    var frame = $('iframe', box), sel = box.dataset.sitePreview
+    function fit() { frame.style.transform = 'scale(' + box.clientWidth / 1440 + ')' }
+    fit(); addEventListener('resize', fit)
+    frame.addEventListener('load', function () {
+      try {
+        var d = frame.contentDocument, el = d.querySelector(sel)
+        d.documentElement.classList.add('in-admin-pv')
+        if (el) {
+          var y = el.getBoundingClientRect().top + frame.contentWindow.scrollY - 24
+          frame.contentWindow.scrollTo(0, Math.max(0, y))
+        }
+      } catch (err) {}
+      setTimeout(function () { box.classList.add('ok') }, 900)
+    })
+  })
+
   /* Import file goes up in 1 MB pieces, so the server's PHP upload limit never blocks it */
   $$('form[data-chunked-import]').forEach(function (f) {
     var input = $('input[type=file]', f), progress = $('.dz-progress', f), btn = $('button[type=submit]', f)

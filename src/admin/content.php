@@ -297,26 +297,3 @@ function admin_article_edit(?int $id): never
     $extra = $id ? '<form method="post" action="/admin/articles/' . $id . '/duplicate" class="inline">' . csrf_field() . '<button class="b ghost" type="submit">' . icon('copy') . 'Nusxa olish</button></form>' : '';
     edit_screen('articles', $id, $id ? ($row['title'] ?? '') : 'Yangi maqola', $schema, $values, $errors, $id && $row ? '/articles/' . $row['slug'] : null, $extra);
 }
-
-/* ---------------- Pages and settings ---------------- */
-
-function admin_page_edit(string $name, string $title, array $schema, string $viewUrl): never
-{
-    $values = page_data($name);
-    $errors = [];
-    if (is_post()) {
-        $values = normalize($schema, (array)($_POST['f'] ?? []), $errors);
-        if (!$errors) {
-            db()->prepare('REPLACE INTO pages (name, data) VALUES (?, ?)')->execute([$name, json_enc($values)]);
-            page_data($name, $values);
-            log_activity('page_save', $title);
-            flash('Saqlandi.');
-            redirect('/admin/' . ($name === 'settings' ? 'settings' : 'pages/' . $name));
-        }
-    }
-    $actions = '<a class="b ghost" href="' . e($viewUrl) . '" target="_blank" rel="noopener">' . icon('eye') . 'Saytda ko\'rish</a><button class="b primary" type="submit" form="edit">' . icon('check') . 'Saqlash</button>';
-    $errBox = $errors ? '<div class="alert err">' . icon('circle-alert') . 'Ba\'zi maydonlarda xato bor. Qizil bilan belgilangan joylarni to\'g\'rilang.</div>' : '';
-    $form = '<form id="edit" class="edit" method="post" novalidate>' . csrf_field() . render_sections($schema, $values, $errors)
-        . '<div class="bar"><span class="bar-note">Ctrl + S bilan ham saqlash mumkin</span><button class="b primary" type="submit">' . icon('check') . 'Saqlash</button></div></form>';
-    send_admin(admin_page($title, page_head($title, $actions) . $errBox . $form), $errors ? 422 : 200);
-}

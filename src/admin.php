@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/admin_schema.php';
 require __DIR__ . '/admin_forms.php';
-foreach (['ui', 'auth', 'security', 'content', 'import', 'leads', 'stats', 'users', 'media'] as $part) {
+foreach (['ui', 'auth', 'security', 'content', 'import', 'leads', 'stats', 'users', 'media', 'pages'] as $part) {
     require __DIR__ . '/admin/' . $part . '.php';
 }
 
@@ -168,9 +168,10 @@ function admin_dispatch(string $path): void
         '#^/articles/(\d+)/duplicate$#' => fn($m) => (require_perm('content') ?: admin_article_duplicate((int)$m[1])),
         '#^/articles/(\d+)/delete$#' => fn($m) => (require_perm('content') ?: admin_delete('articles', (int)$m[1])),
         // Pages and settings
-        '#^/pages/home$#' => fn() => (require_perm('content') ?: admin_page_edit('home', 'Bosh sahifa', schema_home(), '/')),
-        '#^/pages/launch$#' => fn() => (require_perm('content') ?: admin_page_edit('launch', 'Launch sahifasi', schema_launch(), '/launch')),
-        '#^/settings$#' => fn() => (require_perm('settings') ?: admin_page_edit('settings', 'Sozlamalar va SEO', schema_settings(), '/contact')),
+        '#^/pages/(home|launch)$#' => fn($m) => (require_perm('content') ?: admin_page_overview($m[1])),
+        '#^/pages/(home|launch)/([a-z]+)$#' => fn($m) => (require_perm('content') ?: admin_page_section($m[1], $m[2])),
+        '#^/settings$#' => fn() => (require_perm('settings') ?: admin_page_overview('settings')),
+        '#^/settings/([a-z]+)$#' => fn($m) => (require_perm('settings') ?: admin_page_section('settings', $m[1])),
         '#^/integrations$#' => fn() => (require_perm('settings') ?: admin_integrations()),
         // Leads
         '#^/leads$#' => fn() => (require_perm('leads') ?: admin_leads_list()),
