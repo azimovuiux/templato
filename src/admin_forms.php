@@ -102,7 +102,9 @@ function render_field(array $f, mixed $value, string $name, array $errors, int $
             foreach ($f['options'] as $k => $label) $opts .= '<option value="' . e($k) . '"' . ((string)$value === (string)$k ? ' selected' : '') . '>' . e($label) . '</option>';
             return '<div class="' . $cls . '">' . field_label($f, $id) . '<select id="' . e($id) . '" name="' . e($name) . '">' . $opts . '</select>' . field_help($f) . $err . '</div>';
         case 'relation':
-            return '<div class="' . $cls . '">' . field_label($f, $id) . relation_select($name, (string)$value, $id) . field_help($f) . $err . '</div>';
+            return '<div class="' . $cls . '">' . field_label($f) . field_help($f) . template_picker($name, (string)$value, !empty($f['required'])) . $err . '</div>';
+        case 'hero_preview':
+            return '<div class="field t-hero-pv">' . field_label($f) . '<div class="hero-pv" data-hero-preview><div class="hpv-media"><img alt="" hidden/><video muted loop playsinline autoplay hidden></video><span class="hpv-shade"></span><b class="hpv-title"></b></div><p class="hpv-src"></p></div></div>';
         case 'image':
         case 'video':
             return '<div class="' . $cls . '">' . field_label($f) . image_widget($name, (string)$value, $f['type']) . field_help($f) . $err . '</div>';
@@ -180,6 +182,29 @@ function image_widget(string $name, string $value, string $kind, bool $insertOnl
         . ($insertOnly ? '' : '<button type="button" class="b ghost sm clear">' . icon('x') . 'Olib tashlash</button><small class="path">' . e($value) . '</small>') . '<span class="up-state"></span></div></div>';
 }
 
+/**
+ * Visual template picker: the chosen template as a card, a searchable grid of all templates.
+ * Tiles carry the template's first image (used by the hero preview).
+ */
+function template_picker(string $name, string $value, bool $required): string
+{
+    $tiles = '';
+    $cur = null;
+    foreach (templates(true) as $t) {
+        $img = (string)($t['images'][0] ?? '');
+        if ($t['slug'] === $value) $cur = $t;
+        $tiles .= '<button type="button" class="tp-tile' . ($t['slug'] === $value ? ' on' : '') . '" data-slug="' . e($t['slug']) . '" data-name="' . e($t['name']) . '" data-img="' . e($img) . '" data-q="' . e(mb_strtolower($t['name'] . ' ' . ($t['author'] ?? '') . ' ' . ($t['cat'] ?? ''))) . '">'
+            . '<span class="tp-img">' . ($img ? '<img src="' . e($img) . '" alt="" loading="lazy"/>' : icon('image')) . '</span>'
+            . '<span class="tp-t"><b>' . e($t['name']) . '</b><small>' . e(trim(($t['author'] ?? '') . ($t['published'] ? '' : ' · yashirin'), ' ·')) . '</small></span></button>';
+    }
+    $curImg = (string)($cur['images'][0] ?? '');
+    return '<div class="tpick" data-tpick>'
+        . '<input type="hidden" name="' . e($name) . '" value="' . e($value) . '"' . ($required ? ' data-required' : '') . '/>'
+        . '<button type="button" class="tp-cur" aria-expanded="false"><span class="tp-img">' . ($curImg ? '<img src="' . e($curImg) . '" alt=""/>' : icon('layout-grid')) . '</span>'
+        . '<span class="tp-t"><b>' . e($cur['name'] ?? 'Template tanlanmagan') . '</b><small>' . ($cur ? e(($cur['author'] ?? '') ?: 'Template') : 'Bosib tanlang') . '</small></span><span class="b ghost sm">' . icon('repeat') . 'O\'zgartirish</span></button>'
+        . '<div class="tp-panel" hidden><input type="search" class="tp-q" placeholder="Nomi, muallifi yoki toifasi bo\'yicha qidirish…"/><div class="tp-grid">' . $tiles . '</div><p class="tp-none" hidden>Hech narsa topilmadi.</p></div></div>';
+}
+
 function relation_select(string $name, string $value, ?string $id = null): string
 {
     $opts = '<option value="">— tanlang —</option>';
@@ -253,6 +278,8 @@ function normalize_field(array $f, mixed $v, array &$errors, string $p): mixed
             if ($s !== '' && (!preg_match(ASSET_PATH, $s) || str_contains($s, '..'))) { $fail('Fayl noto\'g\'ri.'); return ''; }
             if ($required && $s === '') $fail($f['type'] === 'video' ? 'Video yuklang.' : 'Rasm yuklang.');
             return $s;
+        case 'hero_preview':
+            return null;
         case 'relation':
             $s = str_in($v, 120);
             if ($s !== '' && !template_by_slug($s, true)) $s = '';

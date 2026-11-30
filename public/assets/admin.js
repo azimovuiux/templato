@@ -239,6 +239,7 @@
     if (img) { img.src = path; img.hidden = !path }
     if (empty) empty.hidden = !!path
     if (small) small.textContent = path
+    if (input) input.dispatchEvent(new Event('change', { bubbles: true }))
   }
 
   function uploadInto(m, file) {
@@ -404,6 +405,64 @@
   $$('form[data-confirm]').forEach(function (f) {
     f.addEventListener('submit', function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); else dirty = false })
   })
+  /* Template picker: current choice as a card, click opens a searchable grid */
+  $$('[data-tpick]').forEach(function (pk) {
+    var input = $('input[type=hidden]', pk), cur = $('.tp-cur', pk), panel = $('.tp-panel', pk), q = $('.tp-q', pk), none = $('.tp-none', pk)
+    var tiles = $$('.tp-tile', pk)
+    function open(on) {
+      panel.hidden = !on; cur.setAttribute('aria-expanded', on ? 'true' : 'false')
+      if (on) { q.value = ''; filter(); q.focus({ preventScroll: true }); var sel = $('.tp-tile.on', pk); if (sel) sel.scrollIntoView({ block: 'nearest' }) }
+    }
+    function filter() {
+      var term = q.value.trim().toLowerCase(), shown = 0
+      tiles.forEach(function (t) { var ok = !term || t.dataset.q.indexOf(term) > -1; t.hidden = !ok; if (ok) shown++ })
+      none.hidden = shown > 0
+    }
+    cur.addEventListener('click', function () { open(panel.hidden) })
+    q.addEventListener('input', filter)
+    q.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); open(false); cur.focus() }
+      if (e.key === 'Enter') { e.preventDefault(); var first = tiles.filter(function (t) { return !t.hidden })[0]; if (first) first.click() }
+    })
+    tiles.forEach(function (t) {
+      t.addEventListener('click', function () {
+        tiles.forEach(function (x) { x.classList.toggle('on', x === t) })
+        input.value = t.dataset.slug
+        var box = $('.tp-img', cur), img = t.dataset.img
+        box.textContent = ''
+        if (img) { var im = doc.createElement('img'); im.alt = ''; im.src = img; box.appendChild(im) }
+        $('.tp-t b', cur).textContent = t.dataset.name
+        $('.tp-t small', cur).textContent = $('.tp-t small', t).textContent || 'Template'
+        open(false)
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+      })
+    })
+    doc.addEventListener('click', function (e) { if (!panel.hidden && !pk.contains(e.target)) open(false) })
+  })
+
+  /* Hero preview: uploaded video > uploaded image > the chosen template's image */
+  $$('[data-hero-preview]').forEach(function (pv) {
+    var form = pv.closest('form'), img = $('img', pv), vid = $('video', pv), src = $('.hpv-src', pv), title = $('.hpv-title', pv)
+    function val(n) { var el = form.querySelector('[name="f[hero][' + n + ']"]'); return el ? el.value.trim() : '' }
+    function render() {
+      var own = val('image'), video = val('video'), slug = val('featured')
+      var tile = null
+      $$('.tp-tile', form).forEach(function (t) { if (t.dataset.slug === slug && t.closest('[data-tpick]').querySelector('input[name="f[hero][featured]"]')) tile = t })
+      var tplImg = tile ? tile.dataset.img : '', name = tile ? tile.dataset.name : ''
+      var still = own || tplImg
+      img.hidden = !still
+      if (still && img.getAttribute('src') !== still) img.src = still
+      if (video) { if (vid.getAttribute('src') !== video) vid.src = video; vid.hidden = false; var pr = vid.play(); if (pr) pr.catch(function () {}) }
+      else if (!vid.hidden) { vid.pause(); vid.hidden = true }
+      title.textContent = (val('line1') + '\n' + val('line2')).trim()
+      var what = video ? 'siz yuklagan video' : own ? 'siz yuklagan rasm' : tplImg ? '"' + name + '" template\'ining rasmi' : ''
+      src.textContent = what ? 'Hero\'da: ' : 'Template tanlang yoki rasm yuklang.'
+      if (what) { var bb = doc.createElement('b'); bb.textContent = what; src.appendChild(bb) }
+    }
+    form.addEventListener('change', render); form.addEventListener('input', render)
+    render()
+  })
+
   /* Import file goes up in 1 MB pieces, so the server's PHP upload limit never blocks it */
   $$('form[data-chunked-import]').forEach(function (f) {
     var input = $('input[type=file]', f), progress = $('.dz-progress', f), btn = $('button[type=submit]', f)

@@ -71,7 +71,7 @@ function page_home(): array
         'canonical' => '/',
         'fullTitle' => trim((string)($seo['homeTitle'] ?? '')) ?: null,
         'description' => trim((string)($seo['homeDescription'] ?? '')) ?: null,
-        'preload' => $home['hero']['image'] ?? null,
+        'preload' => hero_media($home['hero'] ?? [], $featuredTpl)[0] ?: null,
         'jsonld' => [[
             '@type' => 'ItemList', 'name' => 'Latest Framer templates',
             'itemListElement' => array_map(fn($t, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => site_url('/templates/' . $t['slug']), 'name' => $t['name']], $grid, array_keys($grid)),
@@ -79,10 +79,24 @@ function page_home(): array
     ]];
 }
 
+/**
+ * What the hero shows: an uploaded video (over the uploaded image or the template's image),
+ * else an uploaded image, else the chosen template's first image. Returns [image, video].
+ */
+function hero_media(array $h, ?array $featured): array
+{
+    $img = (string)($h['image'] ?? '') ?: (string)($featured['images'][0] ?? '');
+    return [$img, (string)($h['video'] ?? '')];
+}
+
 function hero_html(array $h, int $count, ?array $featured, ?array $latest): string
 {
-    $html = '<div class="wrap"><section class="hero" id="top"><div class="hero-fig"><div class="ph"><img decoding="async" src="' . e($h['image'] ?? '') . '" alt="' . e(($featured['name'] ?? 'Templato') . ' — premium Framer template') . '" fetchpriority="high"/>'
-        . (!empty($h['video']) ? '<video class="ph-v" muted loop playsinline preload="none" data-src="' . e($h['video']) . '" aria-hidden="true"></video>' : '') . '</div>';
+    [$img, $video] = hero_media($h, $featured);
+    $html = '<div class="wrap"><section class="hero' . ($img ? ' media' : '') . '" id="top"><div class="hero-fig">';
+    if ($img) {
+        $html .= '<div class="ph"><img decoding="async" src="' . e($img) . '" alt="' . e(($featured['name'] ?? 'Templato') . ' — premium Framer template') . '" fetchpriority="high"/>'
+            . ($video ? '<video class="ph-v" muted loop playsinline preload="none" data-src="' . e($video) . '" aria-hidden="true"></video>' : '') . '</div>';
+    }
     if ($featured) {
         $html .= '<a class="feat glass-d fade" style="--d:1.2s" href="/templates/' . e($featured['slug']) . '">' . logo_badge()
             . '<span><small>Featured template</small><b>' . e($featured['name']) . '</b></span><i><b>' . icon('arrow-up-right') . '</b><b aria-hidden="true">' . icon('arrow-up-right') . '</b></i></a>';

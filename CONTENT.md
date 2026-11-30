@@ -51,7 +51,8 @@ Jadvaldagi ustunlar: `name, slug, sub, group, cat, agent, url, live, best, descr
 
 ## Bosh sahifa va Launch sahifasi
 
-- **Bosh sahifa:** hero (sarlavha, matn, rasm, **video**, "Featured" va "Just released" template'lari), manifest, bento, xizmatlar, "Latest templates" ro'yxati (sudrab tartiblanadi).
+- **Bosh sahifa → Hero:** avval **Hero template'i** ni tanlang (bosing, qidiring, rasmni bosing). Hero'da butun ekran bo'ylab rasm chiqadi, ustida yengil qoraytirish bor. Nima chiqishi: video yuklasangiz video, rasm yuklasangiz rasm, hech narsa yuklamasangiz tanlangan template'ning birinchi rasmi. Pastdagi "Saytda hozir shunday ko'rinadi" oynasi buni darhol ko'rsatadi.
+- **Bosh sahifa (boshqa bo'limlar):** "Just released" kartasi, manifest, bento, xizmatlar, "Latest templates" ro'yxati (sudrab tartiblanadi).
 - **Launch sahifasi:** qadamlar, savol-javoblar (Google'da FAQ sifatida ham chiqishi mumkin), pastki banner, SEO.
 
 ## Lead'lar (CRM)
