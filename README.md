@@ -88,6 +88,24 @@ public/
 
 Har safar GitHub'ga yangi o'zgarish yuklanganda Vercel saytni o'zi qayta build qiladi.
 
+## cPanel'ga joylash (Setup Node.js App)
+
+Sayt Node.js ilovasi, shuning uchun uni faqat Git orqali papkaga ko'chirishning o'zi yetmaydi. cPanel'da uni Node.js ilovasi sifatida ishga tushirish kerak:
+
+1. **Git Version Control** repo'ni masalan `/home/<user>/templato` ga klonlaydi (`public_html` ichiga emas).
+2. **Setup Node.js App → Create Application**:
+   - Node.js version: **20** yoki undan yangi
+   - Application mode: **Production**
+   - Application root: `templato` (repo klonlangan papka)
+   - Application URL: `templato.cv`
+   - Application startup file: `server.js`
+   - Environment variables: `NEXT_PUBLIC_SITE_URL` = `https://templato.cv`
+3. **Create** tugmasini bosing, keyin **Run NPM Install** ni bosing.
+4. Sahifa tepasida ko'rsatilgan buyruq bilan terminalda virtual muhitga kiring (`source /home/<user>/nodevenv/templato/20/bin/activate && cd /home/<user>/templato`), keyin build qiling: `npm run build`.
+5. Setup Node.js App'da **Restart** ni bosing.
+
+Har bir yangilanishdan keyin: cPanel Git'da **Update from Remote**, terminalda yuqoridagi virtual muhitda `npm ci && npm run build`, keyin **Restart**.
+
 ## Admin panel (Keystatic)
 
 Admin ikki rejimda ishlaydi:
