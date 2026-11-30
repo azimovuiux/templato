@@ -3,6 +3,7 @@
 .env*
 
 # Files uploaded through the admin panel live only on the server
+/storage/
 /public/uploads/*
 !/public/uploads/.htaccess
 

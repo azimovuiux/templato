@@ -30,11 +30,72 @@ const IMPORT_COLUMNS = [
     'published' => 'ha / yo\'q (standart: yo\'q, qoralama)',
 ];
 
+/**
+ * Work folder for one import, inside the project (storage/ is private and not in git).
+ * Shared hosts often forbid the system /tmp (open_basedir), so it is not used.
+ */
 function import_dir(): string
 {
-    $dir = sys_get_temp_dir() . '/templato-import-' . session_id();
-    if (!is_dir($dir)) @mkdir($dir, 0700, true);
+    $dir = ROOT . '/storage/import/' . preg_replace('/[^A-Za-z0-9]/', '', session_id());
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true)) {
+        throw new RuntimeException('storage/import papkasini yaratib bo\'lmadi. Repo papkasida "storage" ga yozish ruxsatini tekshiring.');
+    }
     return $dir;
+}
+
+/** Reads an uploaded CSV / XLSX / ZIP into rows (ZIP contents are extracted into $dir) */
+function import_parse(string $path, string $originalName, string $dir): array
+{
+    $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+    $rows = match ($ext) {
+        'csv', 'txt' => read_csv($path),
+        'xlsx' => read_xlsx($path),
+        'zip' => (function () use ($path, $dir) {
+            $files = extract_zip($path, $dir);
+            $sheet = array_values(array_filter($files, fn($p) => preg_match('/\.(csv|xlsx)$/i', $p)))[0] ?? null;
+            if ($sheet) return str_ends_with(strtolower($sheet), '.xlsx') ? read_xlsx($dir . '/' . $sheet) : read_csv($dir . '/' . $sheet);
+            return rows_from_folders($files);
+        })(),
+        default => throw new RuntimeException('Faqat .csv, .xlsx yoki .zip fayl.'),
+    };
+    if (!$rows) throw new RuntimeException('Faylda template topilmadi. Birinchi qatorda ustun nomlari bo\'lishi kerak (namunani yuklab oling).');
+    if (count($rows) > 300) throw new RuntimeException('Bir martada ko\'pi bilan 300 ta template.');
+    return $rows;
+}
+
+/**
+ * POST /admin/templates/import/chunk: the browser sends the file in 1 MB pieces,
+ * so imports work even when the server's PHP upload limit is small (2 MB by default).
+ */
+function admin_import_chunk(): never
+{
+    $name = basename((string)($_POST['name'] ?? ''));
+    $index = (int)($_POST['index'] ?? -1);
+    $total = (int)($_POST['total'] ?? 0);
+    if (!preg_match('/\.(csv|txt|xlsx|zip)$/i', $name) || $index < 0 || $total < 1 || $total > 300 || $index >= $total) json_response(400, ['error' => 'Noto\'g\'ri so\'rov.']);
+    $chunk = $_FILES['chunk'] ?? null;
+    if (!$chunk || ($chunk['error'] ?? 4) !== UPLOAD_ERR_OK) json_response(400, ['error' => upload_error_message((int)($chunk['error'] ?? 4))]);
+    try {
+        $dir = import_dir();
+        if ($index === 0) {
+            rrmdir($dir);
+            $dir = import_dir();
+            unset($_SESSION['import']);
+        }
+        $part = $dir . '/upload.part';
+        if ($index > 0 && (!is_file($part) || ($_SESSION['import_chunks'] ?? -1) !== $index - 1)) json_response(409, ['error' => 'Yuklash uzilib qoldi. Qaytadan urinib ko\'ring.']);
+        if (file_put_contents($part, file_get_contents($chunk['tmp_name']), $index === 0 ? 0 : FILE_APPEND) === false) throw new RuntimeException('Faylni saqlab bo\'lmadi.');
+        if (filesize($part) > 400 * 1024 * 1024) throw new RuntimeException('Fayl juda katta (400 MB dan oshdi).');
+        $_SESSION['import_chunks'] = $index;
+        if ($index < $total - 1) json_response(200, ['ok' => true]);
+        unset($_SESSION['import_chunks']);
+        $rows = import_parse($part, $name, $dir);
+        @unlink($part);
+        $_SESSION['import'] = ['rows' => $rows, 'file' => $name];
+        json_response(200, ['ok' => true, 'redirect' => '/admin/templates/import']);
+    } catch (Throwable $ex) {
+        json_response(400, ['error' => $ex->getMessage()]);
+    }
 }
 
 function rrmdir(string $dir): void
@@ -257,7 +318,7 @@ function import_media(array $ref, string $kind): ?string
         $host = (string)parse_url($value, PHP_URL_HOST);
         $ip = $host !== '' ? gethostbyname($host) : '';
         if (!str_starts_with(strtolower($value), 'https://') || !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return null;
-        $tmp = tempnam(sys_get_temp_dir(), 'tpl');
+        $tmp = import_dir() . '/dl-' . bin2hex(random_bytes(6));
         $ctx = stream_context_create(['http' => ['timeout' => 20, 'follow_location' => 0, 'header' => "User-Agent: Templato-Import\r\n"]]);
         $bytes = @file_get_contents($value, false, $ctx, 0, ($kind === 'video' ? 60 : 8) * 1024 * 1024 + 1);
         if ($bytes === false) return null;
@@ -323,20 +384,7 @@ function admin_import(): never
         elseif (!$f || ($f['error'] ?? 4) !== UPLOAD_ERR_OK) $error = upload_error_message((int)($f['error'] ?? 4));
         else {
             try {
-                $ext = strtolower(pathinfo((string)$f['name'], PATHINFO_EXTENSION));
-                $rows = match ($ext) {
-                    'csv', 'txt' => read_csv($f['tmp_name']),
-                    'xlsx' => read_xlsx($f['tmp_name']),
-                    'zip' => (function () use ($f, $dir) {
-                        $files = extract_zip($f['tmp_name'], $dir);
-                        $sheet = array_values(array_filter($files, fn($p) => preg_match('/\.(csv|xlsx)$/i', $p)))[0] ?? null;
-                        if ($sheet) return str_ends_with(strtolower($sheet), '.xlsx') ? read_xlsx($dir . '/' . $sheet) : read_csv($dir . '/' . $sheet);
-                        return rows_from_folders($files);
-                    })(),
-                    default => throw new RuntimeException('Faqat .csv, .xlsx yoki .zip fayl.'),
-                };
-                if (!$rows) throw new RuntimeException('Faylda template topilmadi. Birinchi qatorda ustun nomlari bo\'lishi kerak (namunani yuklab oling).');
-                if (count($rows) > 300) throw new RuntimeException('Bir martada ko\'pi bilan 300 ta template.');
+                $rows = import_parse($f['tmp_name'], (string)$f['name'], $dir);
                 $_SESSION['import'] = ['rows' => $rows, 'file' => (string)$f['name']];
                 redirect('/admin/templates/import');
             } catch (Throwable $ex) {
@@ -371,10 +419,10 @@ function admin_import(): never
     $cols = '';
     foreach (IMPORT_COLUMNS as $k => $v) $cols .= '<tr><td><code>' . e($k) . '</code></td><td>' . e($v) . '</td></tr>';
     $limit = server_upload_limit_mb();
-    $body .= '<form method="post" enctype="multipart/form-data" class="card" data-busy="Fayl o\'qilmoqda…">' . csrf_field() . '<input type="hidden" name="step" value="upload"/>'
-        . '<label class="dropzone big" data-file-drop>' . icon('upload') . '<span><b>Faylni shu yerga tashlang yoki bosib tanlang</b><small>.csv, .xlsx yoki .zip · serverdagi chegara: ' . $limit . ' MB</small></span>'
+    $body .= '<form method="post" enctype="multipart/form-data" class="card" data-busy="Fayl o\'qilmoqda…" data-chunked-import>' . csrf_field() . '<input type="hidden" name="step" value="upload"/>'
+        . '<label class="dropzone big" data-file-drop>' . icon('upload') . '<span><b>Faylni shu yerga tashlang yoki bosib tanlang</b><small>.csv, .xlsx yoki .zip · katta fayllar bo\'laklab yuklanadi</small></span>'
         . '<input type="file" name="file" accept=".csv,.xlsx,.zip,text/csv,application/zip,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required hidden data-filename/></label>'
-        . '<div class="row-end"><button class="b primary" type="submit">' . icon('arrow-right') . 'Davom etish</button></div></form>'
+        . '<div class="dz-progress"></div><div class="row-end"><button class="b primary" type="submit">' . icon('arrow-right') . 'Davom etish</button></div></form>'
         . '<div class="cols"><section class="card"><h2>Uch xil usul</h2><ol class="steps">'
         . '<li><b>CSV yoki Excel.</b> Har qator bitta template. Rasmlar uchun to\'liq https havolalarni yozing yoki ZIP usulini ishlating.</li>'
         . '<li><b>ZIP: jadval + rasmlar.</b> ZIP ichiga CSV/XLSX va rasmlarni soling, <code>images</code> ustunida fayl nomlarini yozing (masalan <code>pistacho/1.webp</code>).</li>'

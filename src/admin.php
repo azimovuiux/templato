@@ -156,6 +156,7 @@ function admin_dispatch(string $path): void
         '#^/templates/reorder$#' => fn() => (require_perm('content') ?: admin_templates_reorder()),
         '#^/templates/quick$#' => fn() => (require_perm('content') ?: admin_templates_quick()),
         '#^/templates/import$#' => fn() => (require_perm('content') ?: admin_import()),
+        '#^/templates/import/chunk$#' => fn() => (require_perm('content') ?: admin_import_chunk()),
         '#^/templates/import/sample\.csv$#' => fn() => (require_perm('content') ?: admin_import_sample()),
         '#^/templates/(\d+)$#' => fn($m) => (require_perm('content') ?: admin_template_edit((int)$m[1])),
         '#^/templates/(\d+)/duplicate$#' => fn($m) => (require_perm('content') ?: admin_template_duplicate((int)$m[1])),

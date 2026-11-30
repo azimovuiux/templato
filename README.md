@@ -36,7 +36,7 @@ Templato agentligining Framer template'larini sotish uchun sayt. **PHP 8.1+ va M
    - `setup_key` — o'zingiz o'ylab topgan uzun maxfiy ibora (birinchi admin hisobini yaratish uchun);
    - `mail_to` — kontakt formasi xatlari keladigan email; `mail_from` — o'z domeningizdagi manzil (`hello@templato.cv`).
    `config.php` git'ga tushmaydi, shuning uchun `git pull` uni hech qachon o'chirmaydi.
-6. **Uploads papkasi.** `httpdocs/public/uploads` papkasiga yozish ruxsati bo'lsin (Plesk'da odatda bor). Admin yuklagan rasm va videolar shu yerga tushadi.
+6. **Uploads papkasi.** `httpdocs/public/uploads` papkasiga yozish ruxsati bo'lsin (Plesk'da odatda bor). Admin yuklagan rasm va videolar shu yerga tushadi. Import vaqtinchalik fayllarni repo ichidagi `storage/` papkasiga yozadi (o'zi yaratiladi, git'da emas, brauzerdan yopiq). Import fayli brauzerdan 1 MB'lik bo'laklarda yuboriladi, shuning uchun PHP'ning yuklash chegarasi unga ta'sir qilmaydi.
 7. **Birinchi admin.** `https://templato.cv/admin` ni oching. Setup sahifasi chiqadi: `setup_key`, login va parol (kamida 10 belgi) kiriting. Shundan keyin setup sahifasi o'z-o'zidan yopiladi.
 8. **SSL.** Plesk → *SSL/TLS-сертификаты* → Let's Encrypt: `templato.cv` va `www.templato.cv` ni belgilang. `www` manzil avtomatik `templato.cv` ga yo'naltiriladi.
 9. **HTTP → HTTPS (SEO uchun muhim).** Plesk → *Хостинг и DNS* → *Настройки хостинга* → **"Постоянное SEO-безопасное перенаправление 301 с HTTP на HTTPS"** ni yoqing.

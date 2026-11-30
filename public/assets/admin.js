@@ -404,6 +404,46 @@
   $$('form[data-confirm]').forEach(function (f) {
     f.addEventListener('submit', function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); else dirty = false })
   })
+  /* Import file goes up in 1 MB pieces, so the server's PHP upload limit never blocks it */
+  $$('form[data-chunked-import]').forEach(function (f) {
+    var input = $('input[type=file]', f), progress = $('.dz-progress', f), btn = $('button[type=submit]', f)
+    f.addEventListener('submit', function (e) {
+      var file = input.files && input.files[0]
+      if (!file || !window.Blob || !Blob.prototype.slice) return // plain form post as fallback
+      e.preventDefault(); e.stopImmediatePropagation()
+      var size = 1024 * 1024, total = Math.max(1, Math.ceil(file.size / size)), i = 0
+      progress.innerHTML = '<div class="upl"><span></span><span class="bar-p"><i></i></span></div>'
+      var label = progress.querySelector('span'), bar = progress.querySelector('i')
+      label.textContent = file.name
+      btn.disabled = true; btn.classList.add('busy')
+      function fail(msg) {
+        btn.disabled = false; btn.classList.remove('busy')
+        progress.firstChild.classList.add('err'); label.textContent = file.name + ': ' + msg; toast(msg, 'err')
+      }
+      function send(tries) {
+        var fd = new FormData()
+        fd.append('chunk', file.slice(i * size, (i + 1) * size), 'chunk')
+        fd.append('name', file.name); fd.append('index', i); fd.append('total', total)
+        var x = new XMLHttpRequest()
+        x.open('POST', '/admin/templates/import/chunk')
+        x.setRequestHeader('X-CSRF', window.CSRF); x.setRequestHeader('Accept', 'application/json')
+        x.upload.onprogress = function (ev) { if (ev.lengthComputable) bar.style.width = Math.round((i + ev.loaded / ev.total) / total * 100) + '%' }
+        x.onload = function () {
+          var j = {}; try { j = JSON.parse(x.responseText) } catch (err) {}
+          if (x.status >= 200 && x.status < 300 && j.ok) {
+            i++; bar.style.width = Math.round(i / total * 100) + '%'
+            if (j.redirect) { label.textContent = file.name + ': o\'qildi'; location.href = j.redirect; return }
+            if (i === total - 1) label.textContent = file.name + ': fayl o\'qilmoqda…'
+            send(0)
+          } else if (x.status >= 500 && tries < 2) setTimeout(function () { send(tries + 1) }, 800)
+          else fail(j.error || 'Yuklashda xato (' + x.status + ')')
+        }
+        x.onerror = function () { if (tries < 2) setTimeout(function () { send(tries + 1) }, 1200); else fail('Tarmoq xatosi') }
+        x.send(fd)
+      }
+      send(0)
+    })
+  })
   $$('form[data-busy]').forEach(function (f) {
     f.addEventListener('submit', function () {
       $$('button[type=submit]', f).forEach(function (b) { b.classList.add('busy'); b.lastChild.textContent = ' ' + f.dataset.busy })

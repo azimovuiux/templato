@@ -39,6 +39,8 @@ Foydalanuvchi qo'shish: **Foydalanuvchilar → Yangi foydalanuvchi**. Vaqtincha 
 2. **ZIP: jadval + rasmlar:** ZIP ichiga CSV/XLSX va rasmlarni soling. `images` ustuniga fayl nomlarini yozing (masalan `pistacho/1.webp, pistacho/2.webp`), `coverVideo` ga video faylni.
 3. **ZIP: faqat papkalar:** har bir papka bitta template bo'ladi (papka nomi → template nomi, ichidagi rasmlar → galereya, `.mp4` → video muqova). Hammasi qoralama sifatida qo'shiladi.
 
+Katta ZIP ham bemalol yuklanadi: fayl bo'laklab yuboriladi va jarayon chizig'i ko'rinadi.
+
 Manzili (slug) mavjud template bilan mos kelgan qator **yangilanadi**: bo'sh katakchalar eski qiymatni o'zgartirmaydi.
 
 Jadvaldagi ustunlar: `name, slug, sub, group, cat, agent, url, live, best, description, pages, pageCount, unit, images, coverVideo, price, author, order, published`. To'liq ro'yxat va namuna Import sahifasida. `price` — narx (USD, 0 = bepul), `author` — Framer'dagi muallif; ikkalasi template sahifasida ko'rinadi.
