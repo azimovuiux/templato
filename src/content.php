@@ -11,6 +11,7 @@ const TEMPLATE_GROUPS = [
     'shop' => 'E‑commerce',
     'space' => 'Architecture & Real estate',
     'portfolio' => 'Portfolio',
+    'hospitality' => 'Hotels, Travel & Food',
     'launch' => 'Coming soon',
 ];
 
@@ -26,7 +27,7 @@ const NAV = [
 const TEMPLATE_DEFAULTS = [
     'sub' => '', 'group' => 'agency', 'cat' => '', 'agent' => false, 'url' => '', 'live' => '',
     'images' => [], 'best' => '', 'description' => [], 'pages' => [], 'pageCount' => null,
-    'unit' => 'pages', 'videos' => [], 'coverVideo' => '', 'seo' => [],
+    'unit' => 'pages', 'videos' => [], 'coverVideo' => '', 'seo' => [], 'price' => 0, 'author' => '',
 ];
 
 function template_from_row(array $row): array
@@ -56,6 +57,13 @@ function template_by_slug(string $slug, bool $all = false): ?array
 {
     foreach (templates($all) as $t) if ($t['slug'] === $slug) return $t;
     return null;
+}
+
+/** "Free" or "$99" */
+function price_label(array $t): string
+{
+    $p = (float)($t['price'] ?? 0);
+    return $p > 0 ? '$' . rtrim(rtrim(number_format($p, 2, '.', ''), '0'), '.') : 'Free';
 }
 
 function page_count(array $t): int

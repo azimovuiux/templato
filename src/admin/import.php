@@ -24,6 +24,9 @@ const IMPORT_COLUMNS = [
     'images' => 'Rasm fayllari yoki https havolalar; vergul bilan',
     'coverVideo' => 'Video muqova fayli',
     'order' => 'Tartib raqami',
+    'unit' => 'pages yoki sections (bir sahifali template)',
+    'price' => 'Narx USD, 0 = bepul',
+    'author' => 'Muallif',
     'published' => 'ha / yo\'q (standart: yo\'q, qoralama)',
 ];
 
@@ -233,6 +236,9 @@ function import_row(array $r, string $dir): array
         'description' => array_values(array_filter(array_map('trim', explode('|', $r['description'] ?? '')))),
         'pages' => array_values(array_filter(array_map('trim', explode(',', $r['pages'] ?? '')))),
         'pageCount' => ctype_digit($r['pageCount'] ?? '') ? (int)$r['pageCount'] : null,
+        'unit' => strtolower($r['unit'] ?? '') === 'sections' ? 'sections' : 'pages',
+        'price' => is_numeric($r['price'] ?? '') ? (float)$r['price'] : '',
+        'author' => $r['author'] ?? '',
         'published' => yes($r['published'] ?? ''),
         '_images' => $images, '_video' => $video,
     ];

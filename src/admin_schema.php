@@ -38,6 +38,8 @@ function schema_template(): array
         'url' => f('url', 'Framer Marketplace havolasi', ['required' => true]),
         'live' => f('url', 'Live preview havolasi', ['help' => 'Ixtiyoriy. Bo\'lsa "Live preview" tugmasi chiqadi.']),
         'images' => f('images', 'Rasmlar', ['required' => true, 'help' => 'Birinchisi muqova. Tartibni sudrab o\'zgartiring. WebP yoki JPG, eni ~1600 px. Galereya 16:9, kartalar 5:4 kesadi.']),
+        'price' => f('number', 'Narx (USD)', ['default' => 0, 'help' => 'Framer Marketplace\'dagi narx. 0 = bepul.']),
+        'author' => f('text', 'Muallif', ['help' => 'Framer\'dagi muallif, masalan "Mahmud Azimov". Template sahifasida ko\'rsatiladi.']),
         'coverVideo' => f('video', 'Video muqova', ['help' => 'Ixtiyoriy. Kartaga sichqoncha kelganda o\'ynaydi va template sahifasida birinchi rasm ustida aylanadi. Qisqa (5–15 s), ovozsiz MP4, 1280–1600 px, 2–6 MB.']),
         'best' => f('textarea', 'Kimlar uchun (Best for)', ['required' => true, 'help' => 'Bitta jumla. SEO tavsifi ham shu.']),
         'description' => f('list', 'Tavsif paragraflari', ['multiline' => true, 'item' => 'Paragraf']),

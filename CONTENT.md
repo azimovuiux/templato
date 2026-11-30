@@ -41,6 +41,8 @@ Foydalanuvchi qo'shish: **Foydalanuvchilar → Yangi foydalanuvchi**. Vaqtincha 
 
 Manzili (slug) mavjud template bilan mos kelgan qator **yangilanadi**: bo'sh katakchalar eski qiymatni o'zgartirmaydi.
 
+Jadvaldagi ustunlar: `name, slug, sub, group, cat, agent, url, live, best, description, pages, pageCount, unit, images, coverVideo, price, author, order, published`. To'liq ro'yxat va namuna Import sahifasida. `price` — narx (USD, 0 = bepul), `author` — Framer'dagi muallif; ikkalasi template sahifasida ko'rinadi.
+
 ## Maqolalar
 
 **Maqolalar → Yangi maqola.** Matnda: `## Sarlavha`, `**qalin**`, `*kursiv*`, `[havola](https://...)`, `- ro'yxat`, `1. ro'yxat`, `> iqtibos`. "Ko'rib chiqish" natijani ko'rsatadi. Matn ichiga rasm uchun "Rasm yuklab, matnga qo'shish" tugmasi bor. Har bir maqolada SEO bo'limi ham bor.

@@ -177,7 +177,7 @@ function page_templates(): array
     $cards = implode('', array_map(fn($t) => template_card($t, 'rv', [], ' data-group="' . e($t['group']) . '" data-search="' . e(mb_strtolower($t['name'] . ' ' . $t['sub'] . ' ' . $t['cat'])) . '"'), $all));
     $n = count($all);
     $inner = '<div class="phero-b">' . title_html(['All', 'Templates'], "($n)")
-        . '<div><p class="lead fade" style="--d:.3s">Every Templato template is free on the Framer Marketplace. Pick one, duplicate it and make it yours.</p>'
+        . '<div><p class="lead fade" style="--d:.3s">' . (array_filter($all, fn($t) => (float)$t['price'] > 0) ? 'Framer templates by the Templato team, most of them free on the Framer Marketplace.' : 'Every Templato template is free on the Framer Marketplace.') . ' Pick one, duplicate it and make it yours.</p>'
         . btn('Launch it in 1 day', ['href' => '/launch', 'class' => 'fade', 'style' => delay_d('.4s')]) . '</div></div>';
     $html = '<div class="wrap">' . page_hero('templates', $inner)
         . '<div class="toolbar rv" data-catalog><div class="chips" role="group" aria-label="Filter by category">' . $chips . '</div>'
@@ -188,7 +188,7 @@ function page_templates(): array
         . '</div>';
     return [$html, [
         'fullTitle' => seo_text('templatesTitle', 'Framer Templates — Agency, AI, E-commerce, Portfolio | Templato'),
-        'description' => seo_text('templatesDescription', 'Browse every Templato Framer template: agency, AI and SaaS, e-commerce, architecture, real estate and portfolio. All free on the Framer Marketplace.'),
+        'description' => seo_text('templatesDescription', 'Browse every Templato Framer template: agency, AI and SaaS, e-commerce, hotels and travel, real estate and portfolio, on the Framer Marketplace.'),
         'canonical' => '/templates',
         'jsonld' => [
             ['@type' => 'CollectionPage', '@id' => site_url('/templates#page'), 'url' => site_url('/templates'), 'name' => 'Framer Templates', 'isPartOf' => ['@id' => site_url('/#website')],
@@ -208,14 +208,16 @@ function page_template(string $slug): ?array
         [$t['unit'] === 'sections' ? 'Sections' : 'Pages', $count ?: 'See listing'],
         ['Images', count($t['images'])],
         ['Videos', count($t['videos']) ?: 'None yet'],
-        ['Price', 'Free'],
+        ['Price', price_label($t)],
         ['Agent template', $t['agent'] ? 'Yes' : 'No'],
     ];
+    if (!empty($t['author'])) $facts[] = ['Made by', $t['author']];
     $others = array_values(array_filter(templates(), fn($x) => $x['slug'] !== $t['slug']));
     usort($others, fn($a, $b) => ($b['group'] === $t['group']) <=> ($a['group'] === $t['group']));
     $related = array_slice($others, 0, 2);
 
-    $btns = btn('Get it free on Framer', ['href' => $t['url']]) . ($t['live'] ? btn('Live preview', ['href' => $t['live'], 'variant' => 'light']) : '');
+    $getLabel = (float)$t['price'] > 0 ? 'Get it on Framer · ' . price_label($t) : 'Get it free on Framer';
+    $btns = btn($getLabel, ['href' => $t['url']]) . ($t['live'] ? btn('Live preview', ['href' => $t['live'], 'variant' => 'light']) : '');
     $inner = '<div class="phero-b" id="dHead"><div><a class="back" href="/templates">' . icon('arrow-left') . 'All templates</a>'
         . title_html(explode(' ', mb_strtoupper($t['name']))) . '</div>'
         . '<div><p class="lead fade" style="--d:.3s">' . e($t['sub']) . ($t['agent'] ? '. Ready as a Framer Agent template.' : '') . '</p><div class="btns fade" style="--d:.4s">' . $btns . '</div></div></div>';
@@ -227,7 +229,7 @@ function page_template(string $slug): ?array
         $html .= '<h3 class="sub-h">' . ($t['unit'] === 'sections' ? 'Sections' : 'Pages') . '</h3><div class="pagelist">' . implode('', array_map(fn($p) => '<span>' . e($p) . '</span>', $t['pages'])) . '</div>';
     }
     $html .= '</div><div class="rv" style="--dl:.1s"><dl class="facts">' . implode('', array_map(fn($f) => '<div><dt>' . e($f[0]) . '</dt><dd>' . e($f[1]) . '</dd></div>', $facts)) . '</dl>'
-        . btn('Get it free on Framer', ['href' => $t['url'], 'class' => 'facts-btn']) . '</div></div></section>';
+        . btn($getLabel, ['href' => $t['url'], 'class' => 'facts-btn']) . '</div></div></section>';
     if ($t['videos']) {
         $html .= '<section class="sec"><div class="sec-h"><h2 class="h rv">Videos</h2><p class="sec-p rv" style="--dl:.08s">See the motion and the pages in action.</p></div>' . videos_html($t['videos']) . '</section>';
     }
@@ -241,7 +243,7 @@ function page_template(string $slug): ?array
         'image' => array_map('abs_url', array_slice($t['images'], 0, 6)) ?: null,
         'url' => site_url('/templates/' . $t['slug']), 'category' => 'Framer template · ' . (TEMPLATE_GROUPS[$t['group']] ?? $t['cat']),
         'brand' => ['@type' => 'Brand', 'name' => 'Templato'],
-        'offers' => $t['url'] ? ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD', 'availability' => 'https://schema.org/InStock', 'url' => $t['url'], 'seller' => ['@id' => site_url('/#organization')]] : null,
+        'offers' => $t['url'] ? ['@type' => 'Offer', 'price' => (string)(float)$t['price'], 'priceCurrency' => 'USD', 'availability' => 'https://schema.org/InStock', 'url' => $t['url'], 'seller' => ['@id' => site_url('/#organization')]] : null,
         'subjectOf' => !empty($t['coverVideo']) ? ['@type' => 'VideoObject', 'name' => $t['name'] . ' preview', 'description' => $t['sub'], 'contentUrl' => abs_url($t['coverVideo']), 'thumbnailUrl' => abs_url($t['images'][0] ?? '/og.png'), 'uploadDate' => date('c', strtotime($t['updated_at']))] : null,
     ]);
     return [$html, [
