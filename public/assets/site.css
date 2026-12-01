@@ -49,6 +49,9 @@ main{position:relative;z-index:2;background:var(--wall);padding-bottom:clamp(80p
 
 /* HERO */
 .hero{position:relative;margin-top:max(2.6vw,12px);height:clamp(640px,calc(100svh - 70px),900px);background:radial-gradient(60% 75% at 50% 62%,#a9a9a9 0%,#cfcfcf 45%,var(--panel) 75%);color:var(--ink);border-radius:14px;overflow:hidden;isolation:isolate;clip-path:inset(0 round 14px)}
+/* Hero fills the viewport with the same small gap on every side */
+.hero-wrap{--hg:clamp(8px,.9vw,14px);padding:var(--hg)}
+.hero-wrap .hero{margin-top:0;height:calc(100svh - 2*var(--hg));min-height:600px}
 .hero-fig{position:absolute;inset:0;z-index:0}
 .hero-fig .ph{position:absolute;inset:0;opacity:0;transition:opacity 1.2s var(--ease)}
 .hero-fig .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#00000080 0%,#0000 55%),linear-gradient(180deg,#0000008c 0%,#00000047 38%,#00000047 62%,#000000a6 100%);pointer-events:none}
@@ -306,7 +309,7 @@ html.lock,html.lock body{overflow:hidden}
 /* responsive */
 @media(max-width:980px){
  .fnav .links{display:none}
- .hero{height:auto;min-height:0;display:flex;flex-direction:column;gap:18px;padding:clamp(14px,2vw,28px)}
+ .hero,.hero-wrap .hero{height:auto;min-height:0;display:flex;flex-direction:column;gap:18px;padding:clamp(14px,2vw,28px)}
  .hero-in{display:contents}
  .nav{order:0}.top-r{order:1}.title{order:2}.hero-fig{order:3}.stat{order:4}.new{order:5}
  .date{display:none}

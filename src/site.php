@@ -92,7 +92,7 @@ function hero_media(array $h, ?array $featured): array
 function hero_html(array $h, int $count, ?array $featured, ?array $latest): string
 {
     [$img, $video] = hero_media($h, $featured);
-    $html = '<div class="wrap"><section class="hero' . ($img ? ' media' : '') . '" id="top"><div class="hero-fig">';
+    $html = '<div class="hero-wrap"><section class="hero' . ($img ? ' media' : '') . '" id="top"><div class="hero-fig">';
     if ($img) {
         $html .= '<div class="ph"><img decoding="async" src="' . e($img) . '" alt="' . e(($featured['name'] ?? 'Templato') . ' — premium Framer template') . '" fetchpriority="high"/>'
             . ($video ? '<video class="ph-v" muted loop playsinline preload="none" data-src="' . e($video) . '" aria-hidden="true"></video>' : '') . '</div>';
