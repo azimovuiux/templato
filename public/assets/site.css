@@ -111,7 +111,7 @@ h1 sup{font-size:.17em;letter-spacing:0;vertical-align:top;position:relative;top
 .new-dots button{flex:1;height:14px;display:flex;align-items:center;padding:0;border:0;background:none;cursor:pointer}
 .new-dots i{display:block;width:100%;height:2px;border-radius:2px;background:#00000024;overflow:hidden;position:relative}
 .new-dots i::after{content:"";position:absolute;inset:0;background:#1c1917;transform:scaleX(0);transform-origin:left}
-.new-dots .done i::after{transform:scaleX(1)}
+.new-dots .past i::after{transform:scaleX(1)}
 .new-dots .on i::after{animation:newbar var(--nd,5s) linear forwards}
 .new.paused .new-dots .on i::after{animation-play-state:paused}
 @keyframes newbar{to{transform:scaleX(1)}}

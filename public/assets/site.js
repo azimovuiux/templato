@@ -450,7 +450,7 @@
       cur = (i + items.length) % items.length
       items[cur].classList.add('on'); items[cur].removeAttribute('aria-hidden'); items[cur].removeAttribute('tabindex')
       dots.forEach(function (d, k) {
-        d.classList.toggle('done', k < cur)
+        d.classList.toggle('past', k < cur)
         d.classList.remove('on'); d.removeAttribute('aria-current')
       })
       void box.offsetWidth // restart the bar animation
