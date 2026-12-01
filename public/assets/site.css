@@ -632,3 +632,17 @@ html:not(.lm) .mode .lucide-moon{display:none}html:not(.lm) .mode .lucide-sun{di
 .ready .ahead>:nth-child(2){transition-delay:.08s}.ready .ahead>:nth-child(3){transition-delay:.16s}.ready .ahead>:nth-child(4){transition-delay:.24s}
 .form-note{font-size:13px;color:#78716c}
 @media(prefers-reduced-motion:reduce){.new-dots .on i::after{transform:scaleX(1)}}
+
+/* Owner's rules: grey surfaces are stone-50 (#fafaf9) and nothing has an outline stroke.
+   Outlines become transparent (sizes stay the same); shapes keep a fill so they stay visible. */
+:root{--panel:#fafaf9}
+.lm body,.lm main{background:#fff}
+.glass-d,.glass-l,.btn.line,.bt,.gl,.badges span,.cur-view,.up,.chip,.search,.pagelist span,.facts,.icard,.ic,.form,.field input,.field textarea,.done pre,.tl-dot,.tl-chips span,.mode,.fnav,.thumbs img,.avs img{border-color:transparent!important}
+.btn.line,.chip,.search,.up,.tl-dot,.tl-chips span,.mode,.field input,.field textarea,.done pre,.pagelist span{background-color:#1c1917}
+.lm .btn.line,.lm .chip,.lm .search,.lm .up,.lm .tl-dot,.lm .tl-chips span,.lm .mode,.lm .pagelist span{background-color:#fafaf9}
+.lm .bt,.lm .icard,.lm .form{background:#fafaf9}
+.lm .field input,.lm .field textarea,.lm .done pre{background:#fff}
+.hero.media .top-r .mode{background:#ffffff1f}
+.it::before{background:#f5f5f4}
+.field input,.field textarea{background-color:#292524}
+.lm .field input,.lm .field textarea{background:#fff;box-shadow:0 1px 2px #0c0a0912,0 4px 14px -8px #0c0a091f}

@@ -50,7 +50,7 @@ $jsonld = json_encode(['@context' => 'https://schema.org', '@graph' => $graph], 
 <?php if (!empty($meta['preload'])): ?><link rel="preload" href="<?= e($meta['preload']) ?>" as="image" fetchpriority="high"/>
 <?php endif ?>
 <link rel="stylesheet" href="<?= e(asset('/assets/site.css')) ?>"/>
-<meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"/>
 <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)"/>
 <meta property="og:type" content="<?= e($type) ?>"/>
 <meta property="og:site_name" content="Templato"/>

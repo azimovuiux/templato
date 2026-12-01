@@ -6,7 +6,7 @@
  */
 declare(strict_types=1);
 
-const SCHEMA_VERSION = '4';
+const SCHEMA_VERSION = '5';
 
 function db(): PDO
 {
@@ -158,6 +158,16 @@ function migrations(): array
             try { $pdo->exec('ALTER TABLE page_views ADD KEY sid (sid)'); } catch (PDOException $e) {}
             // Old views get one visit per visitor and day
             $pdo->exec("UPDATE page_views SET sid = LEFT(SHA2(CONCAT(day, visitor), 256), 12) WHERE sid = ''");
+        },
+        5 => function (PDO $pdo): void {
+            // The hero film (public/video) goes live on the home page, unless a video was already set in the admin
+            $json = $pdo->query("SELECT data FROM pages WHERE name = 'home'")->fetchColumn();
+            if ($json === false) return;
+            $home = json_decode((string)$json, true) ?: [];
+            if (!empty($home['hero']['video'])) return;
+            $home['hero']['video'] = '/video/templato-hero.mp4';
+            $home['hero']['image'] = '/img/home/hero/templato-hero-poster.webp';
+            $pdo->prepare("UPDATE pages SET data = ? WHERE name = 'home'")->execute([json_enc($home)]);
         },
     ];
 }
