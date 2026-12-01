@@ -646,3 +646,6 @@ html:not(.lm) .mode .lucide-moon{display:none}html:not(.lm) .mode .lucide-sun{di
 .it::before{background:#f5f5f4}
 .field input,.field textarea{background-color:#292524}
 .lm .field input,.lm .field textarea{background:#fff;box-shadow:0 1px 2px #0c0a0912,0 4px 14px -8px #0c0a091f}
+/* Inner pages: the page hero sits with the same small gap on the top and sides as the home hero */
+.wrap>.phero{--hg:clamp(8px,.9vw,14px);margin:var(--hg) calc(var(--hg) - max(2.6vw,12px)) 0}
+.phero .mode{background-color:#fff;color:#1c1917}.phero .mode:hover{background-color:#1c1917;color:#fff}
