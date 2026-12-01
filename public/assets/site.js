@@ -436,8 +436,44 @@
     $('[data-edit]', form).addEventListener('click', function () { form.classList.remove('sent') })
   }
 
+  /* Hero "New templates" card: shows the templates one after another (5 s each, calm crossfade).
+     Pauses while hovered or focused and while the tab is hidden; the bars under it switch directly. */
+  function newTemplates() {
+    var box = $('[data-new-rotate]')
+    if (!box) return
+    var items = $$('.new-it', box), dots = $$('.new-dots button', box)
+    if (items.length < 2) return
+    var cur = 0, ms = 5000, timer = null, left = ms, started = 0
+    box.style.setProperty('--nd', ms / 1000 + 's')
+    function show(i) {
+      items[cur].classList.remove('on'); items[cur].setAttribute('aria-hidden', 'true'); items[cur].tabIndex = -1
+      cur = (i + items.length) % items.length
+      items[cur].classList.add('on'); items[cur].removeAttribute('aria-hidden'); items[cur].removeAttribute('tabindex')
+      dots.forEach(function (d, k) {
+        d.classList.toggle('done', k < cur)
+        d.classList.remove('on'); d.removeAttribute('aria-current')
+      })
+      void box.offsetWidth // restart the bar animation
+      dots[cur].classList.add('on'); dots[cur].setAttribute('aria-current', 'true')
+      left = ms; schedule()
+    }
+    function schedule() {
+      clearTimeout(timer)
+      if (box.classList.contains('paused') || doc.hidden) return
+      started = Date.now()
+      timer = setTimeout(function () { show(cur + 1) }, left)
+    }
+    function pause() { if (box.classList.contains('paused')) return; box.classList.add('paused'); clearTimeout(timer); left = Math.max(400, left - (Date.now() - started)) }
+    function resume() { if (!box.classList.contains('paused')) return; box.classList.remove('paused'); schedule() }
+    dots.forEach(function (d, k) { d.addEventListener('click', function () { show(k) }) })
+    box.addEventListener('mouseenter', pause); box.addEventListener('mouseleave', resume)
+    box.addEventListener('focusin', pause); box.addEventListener('focusout', resume)
+    doc.addEventListener('visibilitychange', function () { if (doc.hidden) { clearTimeout(timer); left = Math.max(400, left - (Date.now() - started)) } else schedule() })
+    schedule()
+  }
+
   var init = function () {
-    leadSource(); pageShell(); smoothScroll(); menu(); modeToggle(); floatingNav(); footer(); cardCursor(); topBar(); videoCovers(); heroVideo()
+    leadSource(); pageShell(); smoothScroll(); menu(); modeToggle(); floatingNav(); footer(); cardCursor(); topBar(); videoCovers(); heroVideo(); newTemplates()
     manifesto(); services(); timeline(); catalog(); articleList(); gallery(); videos(); readingProgress(); contactForm()
   }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init)

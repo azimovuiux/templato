@@ -110,7 +110,7 @@ function schema_home(): array
             'image' => f('image', 'O\'z rasmingiz (ixtiyoriy)', ['help' => 'Yuklasangiz, template rasmi o\'rniga shu chiqadi. Kamida 1920 px eni, gorizontal.']),
             'video' => f('video', 'O\'z videongiz (ixtiyoriy)', ['help' => 'Yuklasangiz, rasm ustida ovozsiz takrorlanib o\'ynaydi. Qisqa (6–15 s), 1920 px, 3–8 MB MP4.']),
             'preview' => f('hero_preview', 'Saytda hozir shunday ko\'rinadi'),
-            'justReleased' => f('relation', '"Just released" kartasi', ['required' => true]),
+            'newTemplates' => f('relations', '"New templates" kartasi', ['item' => 'Template', 'help' => 'Hero\'ning o\'ng pastidagi kartada navbat bilan almashib turadi (3–4 ta yaxshi). Bo\'sh qolsa, oxirgi qo\'shilgan 4 ta template chiqadi.']),
             'thumbs' => f('images', 'Statistika kartasidagi kichik rasmlar'),
             'launchImage' => f('image', 'Launch kartasi rasmi', ['required' => true]),
             'launchValue' => f('text', 'Launch kartasi qiymati', ['required' => true]),

@@ -17,8 +17,8 @@ function page_defs(): array
             'sections' => [
                 'hero' => ['title' => 'Hero', 'where' => 'Birinchi ekran: katta sarlavha, rasm yoki video, "Featured template" tugmasi.', 'icon' => 'image',
                     'pick' => ['hero.line1', 'hero.line2', 'hero.sup', 'hero.lead', 'hero.note', 'hero.featured', 'hero.image', 'hero.video', 'hero.preview']],
-                'cards' => ['title' => 'Hero kartalari', 'where' => 'Hero pastidagi kartalar: chapda template soni va Launch kartasi, o\'ngda "Just released".', 'icon' => 'layout-dashboard',
-                    'pick' => ['hero.justReleased', 'hero.thumbs', 'hero.launchImage', 'hero.launchValue', 'hero.launchLabel'], 'preview' => ['/', '.hero']],
+                'cards' => ['title' => 'Hero kartalari', 'where' => 'Hero pastidagi kartalar: chapda template soni va Launch kartasi, o\'ngda almashib turadigan "New templates".', 'icon' => 'layout-dashboard',
+                    'pick' => ['hero.newTemplates', 'hero.thumbs', 'hero.launchImage', 'hero.launchValue', 'hero.launchLabel'], 'preview' => ['/', '.hero']],
                 'marquee' => ['title' => 'Template nomlari lentasi', 'where' => 'Hero ostida aylanib turadigan nomlar.', 'icon' => 'arrow-right',
                     'auto' => 'Saytda ko\'rsatilgan barcha template nomlaridan avtomatik tuziladi.', 'link' => ['/admin/templates', 'Template\'lar']],
                 'latest' => ['title' => 'Latest templates', 'where' => '"Latest templates" ro\'yxati, hero\'dan keyin.', 'icon' => 'layout-template',
@@ -119,7 +119,7 @@ function section_summary(string $page, string $key, array $v): string
     return match ("$page.$key") {
         'home.hero' => trim(($h['line1'] ?? '') . ' ' . ($h['line2'] ?? '')) . ' · '
             . (!empty($h['video']) ? 'o\'z videongiz' : (!empty($h['image']) ? 'o\'z rasmingiz' : ($tpl($h['featured'] ?? '') ? $tpl($h['featured']) . ' template rasmi' : 'rasm yo\'q'))),
-        'home.cards' => 'Just released: ' . ($tpl($h['justReleased'] ?? '') ?: '—') . ' · Launch: ' . trim(($h['launchValue'] ?? '') . ' ' . ($h['launchLabel'] ?? '')),
+        'home.cards' => 'New templates: ' . (is_array($h['newTemplates'] ?? null) && $h['newTemplates'] ? implode(', ', array_filter(array_map($tpl, $h['newTemplates']))) : 'avtomatik, oxirgi 4 ta') . ' · Launch: ' . trim(($h['launchValue'] ?? '') . ' ' . ($h['launchLabel'] ?? '')),
         'home.latest' => is_array($v['featured'] ?? null) && $v['featured']
             ? count($v['featured']) . ' ta: ' . $cut(implode(', ', array_filter(array_map($tpl, $v['featured']))), 80) : 'Bo\'sh',
         'home.manifesto' => $cut($v['manifesto']['text'] ?? ''),
@@ -145,7 +145,7 @@ function section_thumb(string $page, string $key, array $v): ?string
     $tplImg = fn($slug) => $slug ? ((template_by_slug((string)$slug, true)['images'][0] ?? null) ?: null) : null;
     return match ("$page.$key") {
         'home.hero' => ($h['image'] ?? '') ?: $tplImg($h['featured'] ?? ''),
-        'home.cards' => $tplImg($h['justReleased'] ?? ''),
+        'home.cards' => $tplImg($h['newTemplates'][0] ?? ''),
         'home.latest' => $tplImg($v['featured'][0] ?? ''),
         'home.bento' => ($v['bento']['image'] ?? '') ?: null,
         'home.services' => ($v['services']['items'][0]['pics'][0] ?? '') ?: null,

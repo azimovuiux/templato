@@ -55,7 +55,7 @@ Menyudan ochganda avval **bo'limlar ro'yxati** chiqadi, saytdagi tartibda: har b
 
 
 - **Bosh sahifa → Hero:** avval **Hero template'i** ni tanlang (bosing, qidiring, rasmni bosing). Hero'da butun ekran bo'ylab rasm chiqadi, ustida yengil qoraytirish bor. Nima chiqishi: video yuklasangiz video, rasm yuklasangiz rasm, hech narsa yuklamasangiz tanlangan template'ning birinchi rasmi. Pastdagi "Saytda hozir shunday ko'rinadi" oynasi buni darhol ko'rsatadi.
-- **Bosh sahifa (boshqa bo'limlar):** "Just released" kartasi, manifest, bento, xizmatlar, "Latest templates" ro'yxati (sudrab tartiblanadi).
+- **Bosh sahifa (boshqa bo'limlar):** "New templates" kartasi (tanlangan 3–4 ta template navbat bilan almashib turadi; bo'sh qolsa oxirgi qo'shilgan 4 tasi chiqadi), manifest, bento, xizmatlar, "Latest templates" ro'yxati (sudrab tartiblanadi).
 - **Launch sahifasi:** qadamlar, savol-javoblar (Google'da FAQ sifatida ham chiqishi mumkin), pastki banner, SEO.
 
 ## Lead'lar (CRM)

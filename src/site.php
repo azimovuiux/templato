@@ -41,11 +41,14 @@ function page_home(): array
     $bySlug = fn(?string $s) => $s ? template_by_slug($s) : null;
     $first = $all[0] ?? null;
     $featuredTpl = $bySlug($home['hero']['featured'] ?? null) ?? $first;
-    $latest = $bySlug($home['hero']['justReleased'] ?? null) ?? $first;
+    // "New templates" card: the chosen ones, or the 4 most recently added
+    $newest = array_values(array_filter(array_map($bySlug, (array)($home['hero']['newTemplates'] ?? []))));
+    if ($newest) $newest = array_slice($newest, 0, 6);
+    else { $newest = $all; usort($newest, fn($a, $b) => $b['id'] <=> $a['id']); $newest = array_slice($newest, 0, 4); }
     $grid = array_values(array_filter(array_map($bySlug, $home['featured'] ?? [])));
     $arts = array_slice(articles(), 0, 3);
 
-    $html = hero_html($home['hero'] ?? [], count($all), $featuredTpl, $latest)
+    $html = hero_html($home['hero'] ?? [], count($all), $featuredTpl, $newest)
         . marquee_html($all)
         . '<div class="wrap">';
 
@@ -89,7 +92,7 @@ function hero_media(array $h, ?array $featured): array
     return [$img, (string)($h['video'] ?? '')];
 }
 
-function hero_html(array $h, int $count, ?array $featured, ?array $latest): string
+function hero_html(array $h, int $count, ?array $featured, array $newest): string
 {
     [$img, $video] = hero_media($h, $featured);
     $html = '<div class="hero-wrap"><section class="hero' . ($img ? ' media' : '') . '" id="top"><div class="hero-fig">';
@@ -110,9 +113,17 @@ function hero_html(array $h, int $count, ?array $featured, ?array $latest): stri
     $html .= '<div class="stat glass-l fade" style="--d:1.05s"><div class="stat-a"><b>' . $count . '</b><small>Templates live on the Framer Marketplace</small><div class="thumbs">' . $thumbs . '</div>'
         . '<a class="roll-h" href="/templates"><span class="roll"><span>Explore all</span><span aria-hidden="true">Explore all</span></span></a></div>'
         . '<div class="stat-b"><img decoding="async" src="' . e($h['launchImage'] ?? '') . '" alt=""/><div><b>' . e($h['launchValue'] ?? '') . '</b><small>' . e($h['launchLabel'] ?? '') . '</small></div></div></div>';
-    if ($latest) {
-        $html .= '<a class="new glass-l fade" style="--d:1.15s" href="/templates/' . e($latest['slug']) . '"><div class="new-h"><div><small>Just released</small><b>' . e($latest['name']) . '</b></div>'
-            . ($latest['agent'] ? '<span class="tag">Agent template</span>' : '') . '</div><div class="new-img"><img decoding="async" src="' . e($latest['images'][0] ?? '') . '" alt="' . e($latest['name'] . ' template preview') . '"/><span class="round glass-d">' . icon('arrow-up-right') . '</span></div></a>';
+    if ($newest) {
+        // Cards stacked in one place; site.js shows them one after another
+        $items = '';
+        $dots = '';
+        foreach ($newest as $i => $t) {
+            $items .= '<a class="new-it' . ($i === 0 ? ' on' : '') . '" href="/templates/' . e($t['slug']) . '"' . ($i ? ' tabindex="-1" aria-hidden="true"' : '') . '><div class="new-h"><div><small>New templates</small><b>' . e($t['name']) . '</b></div>'
+                . ($t['agent'] ? '<span class="tag">Agent template</span>' : '') . '</div><div class="new-img"><img decoding="async"' . ($i ? ' loading="lazy"' : '') . ' src="' . e($t['images'][0] ?? '') . '" alt="' . e($t['name'] . ' template preview') . '"/><span class="round glass-d">' . icon('arrow-up-right') . '</span></div></a>';
+            $dots .= '<button type="button"' . ($i === 0 ? ' class="on" aria-current="true"' : '') . ' aria-label="' . e($t['name']) . '"><i></i></button>';
+        }
+        $html .= '<div class="new glass-l fade" style="--d:1.15s" data-new-rotate><div class="new-stack">' . $items . '</div>'
+            . (count($newest) > 1 ? '<div class="new-dots" role="group" aria-label="New templates">' . $dots . '</div>' : '') . '</div>';
     }
     return $html . '</div></section></div>';
 }

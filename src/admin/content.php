@@ -188,22 +188,24 @@ function edit_screen(string $kind, ?int $id, string $title, array $schema, array
 }
 
 /**
- * The home page refers to templates by slug ("Featured", "Just released", the grid).
+ * The home page refers to templates by slug (hero template, "New templates", the grid).
  * Rename those references when a slug changes, and drop them when a template is deleted ($new = null).
  */
 function update_template_refs(string $old, ?string $new): void
 {
     $home = page_data('home');
     if (!$home) return;
-    foreach (['featured', 'justReleased'] as $k) {
-        if (($home['hero'][$k] ?? null) === $old) $home['hero'][$k] = $new ?? '';
-    }
-    $list = [];
-    foreach ($home['featured'] ?? [] as $slug) {
-        if ($slug !== $old) $list[] = $slug;
-        elseif ($new !== null) $list[] = $new;
-    }
-    $home['featured'] = $list;
+    if (($home['hero']['featured'] ?? null) === $old) $home['hero']['featured'] = $new ?? '';
+    $swap = function (array $slugs) use ($old, $new): array {
+        $list = [];
+        foreach ($slugs as $slug) {
+            if ($slug !== $old) $list[] = $slug;
+            elseif ($new !== null) $list[] = $new;
+        }
+        return $list;
+    };
+    $home['featured'] = $swap((array)($home['featured'] ?? []));
+    if (isset($home['hero'])) $home['hero']['newTemplates'] = $swap((array)($home['hero']['newTemplates'] ?? []));
     db()->prepare('REPLACE INTO pages (name, data) VALUES (?, ?)')->execute(['home', json_enc($home)]);
     page_data('home', $home);
 }

@@ -102,9 +102,21 @@ h1 sup{font-size:.17em;letter-spacing:0;vertical-align:top;position:relative;top
 .new-h small{display:block;font-size:11px;color:#6d6d6d}.new-h b{font-size:15px;font-weight:600;letter-spacing:-.02em}
 .tag{font-size:11px;font-weight:500;padding:4px 9px;border-radius:99px;background:#141414;color:#fff;white-space:nowrap}
 .new-img{position:relative;height:150px;border-radius:9px;overflow:hidden}
-.new-img img{transition:transform 1.8s var(--ease)}.new:hover .new-img img{transform:scale(1.08)}
+.new-img img{transition:transform 1.8s var(--ease)}.new-it:hover .new-img img{transform:scale(1.08)}
+/* "New templates": cards stacked in one place, shown one after another with a calm crossfade */
+.new-stack{display:grid}
+.new-it{grid-area:1/1;display:flex;flex-direction:column;gap:10px;opacity:0;visibility:hidden;transition:opacity 1s var(--ease),visibility 0s linear 1s}
+.new-it.on{opacity:1;visibility:visible;transition:opacity 1s var(--ease),visibility 0s}
+.new-dots{display:flex;gap:4px;padding:0 4px 2px}
+.new-dots button{flex:1;height:14px;display:flex;align-items:center;padding:0;border:0;background:none;cursor:pointer}
+.new-dots i{display:block;width:100%;height:2px;border-radius:2px;background:#00000024;overflow:hidden;position:relative}
+.new-dots i::after{content:"";position:absolute;inset:0;background:#141414;transform:scaleX(0);transform-origin:left}
+.new-dots .done i::after{transform:scaleX(1)}
+.new-dots .on i::after{animation:newbar var(--nd,5s) linear forwards}
+.new.paused .new-dots .on i::after{animation-play-state:paused}
+@keyframes newbar{to{transform:scaleX(1)}}
 .round{position:absolute;right:12px;top:50%;translate:0 -50%;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px;transition:transform 1s var(--ease),background .8s}
-.new:hover .round{background:#fff;color:#111}
+.new-it:hover .round{background:#fff;color:#111}
 .feat{position:absolute;left:50%;top:58%;translate:-50% 0;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border-radius:14px;color:#fff;white-space:nowrap;transition:scale 1s var(--ease),background .8s}
 .feat:hover{background:#141414c9}
 .feat svg{width:30px;flex:none}
@@ -619,3 +631,4 @@ html:not(.lm) .mode .lucide-moon{display:none}html:not(.lm) .mode .lucide-sun{di
 .ready .ahead>*{opacity:1;transform:none}
 .ready .ahead>:nth-child(2){transition-delay:.08s}.ready .ahead>:nth-child(3){transition-delay:.16s}.ready .ahead>:nth-child(4){transition-delay:.24s}
 .form-note{font-size:13px;color:#8a8a8a}
+@media(prefers-reduced-motion:reduce){.new-dots .on i::after{transform:scaleX(1)}}
