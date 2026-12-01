@@ -71,7 +71,13 @@ Reklama havolalariga UTM qo'shsangiz (masalan `https://templato.cv/?utm_source=i
 
 ## Statistika
 
-- **Statistika:** saytning o'z statistikasi: tashrif buyuruvchilar, ko'rishlar, sahifalar, qayerdan kelishgani, UTM, qurilmalar, lead'lar va konversiya. Cookie ishlatilmaydi; botlar va admin'lar hisobga olinmaydi. Grafikda kun ustiga sichqonchani olib borsangiz qiymatlar chiqadi; "Jadval ko'rinishi" barcha raqamlarni ko'rsatadi.
+- **Statistika:** saytning o'z statistikasi.
+  - **Tepada:** hozir saytda nechta kishi borligi; tanlangan davr (Bugun, 7, 30, 90 kun) bo'yicha kishilar, tashriflar (necha marta kirilgan va qanchasi qaytib kelganlar), sahifa ko'rishlar, o'rtacha tashrif vaqti, lead'lar va konversiya.
+  - **Grafiklar:** kunlik grafik va kun soatlari bo'yicha grafik.
+  - **Ro'yxatlar:** davlatlar, qayerdan kelishgani (Google, Instagram, Telegram, Framer, to'g'ridan-to'g'ri…), sahifalar, kirish sahifalari, UTM kampaniyalar, qurilmalar, brauzerlar, operatsion tizimlar. Har birida kishi, tashrif va ko'rish soni bor.
+  - **Filtr:** istalgan qatorni bossangiz (masalan "O'zbekiston"), butun sahifa faqat shu bo'yicha qayta hisoblanadi. Filtrlarni bir-biriga qo'shish mumkin; tepadagi belgini bosib olib tashlaysiz.
+  - **Tashriflar jurnali:** har bir tashrif alohida qator: qachon, qaysi davlatdan, qaysi qurilma va brauzerdan, qayerdan kelgani, nechta sahifa ochgani, qancha vaqt turgani, yangi yoki qaytib kelganligi. Bossangiz, ochilgan sahifalar vaqti bilan, tartib bo'yicha chiqadi.
+  - **Maxfiylik:** cookie ishlatilmaydi, IP manzil saqlanmaydi, botlar va admin'lar hisobga olinmaydi. Davlat IP'dan server ichida aniqlanadi (bepul DB-IP bazasi). Baza `storage/geo` ga avtomatik yuklanadi va oyda bir yangilanadi. Bu yangilanishdan oldingi tashriflarda davlat, brauzer va tizim bo'lmaydi.
 - **Google:** Search Console (bosishlar, ko'rinishlar, CTR, o'rin, qidiruv so'rovlari) va GA4 hisobotlari. Ulash yo'riqnomasi **Integratsiyalar** sahifasida. "Sitemap'ni yuborish" tugmasi sitemap'ni Google'ga yuboradi.
 
 ## Sozlamalar va SEO

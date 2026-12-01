@@ -104,36 +104,176 @@ function kpi(string $label, string $value, string $note = ''): string
 
 function admin_stats(): never
 {
-    [$days, $from, $to] = range_from_query();
-    $t = stats_totals($from, $to);
+    [$days, $from, $to] = range_from_query([1, 7, 30, 90], 30);
+    $f = stats_filters();
+    geo_auto_update();
+    $t = stats_summary($from, $to, $f);
     $prevFrom = date('Y-m-d', strtotime($from . ' -' . $days . ' days'));
     $prevTo = date('Y-m-d', strtotime($from . ' -1 day'));
-    $p = stats_totals($prevFrom, $prevTo);
-    $delta = fn($a, $b) => $b ? (($a >= $b ? '+' : '') . round(($a - $b) / $b * 100) . '% oldingi ' . $days . ' kunga nisbatan') : '';
-    $daily = stats_daily($from, $to);
-    $devices = stats_top('device', $from, $to, 3);
-    $devNames = ['desktop' => 'Kompyuter', 'mobile' => 'Telefon', 'tablet' => 'Planshet'];
-    $countries = stats_top('country', $from, $to, 8);
-    $leadSrc = db()->prepare("SELECT IF(utm <> '', CONCAT('utm: ', SUBSTRING_INDEX(utm, ' ', 1)), IF(referrer <> '', referrer, 'To\\'g\\'ridan-to\\'g\\'ri')) src, COUNT(*) n FROM messages WHERE status <> 'spam' AND created_at BETWEEN ? AND ? GROUP BY src ORDER BY n DESC LIMIT 8");
-    $leadSrc->execute([$from . ' 00:00:00', $to . ' 23:59:59']);
-    $leadSources = [];
-    foreach ($leadSrc->fetchAll() as $r) $leadSources[$r['src']] = (int)$r['n'];
+    $p = stats_summary($prevFrom, $prevTo, $f);
+    $delta = fn($a, $b) => $b ? (($a >= $b ? '+' : '') . round(($a - $b) / $b * 100) . '% oldingi davrga nisbatan') : '';
+    $live = stats_live();
 
-    $body = page_head('Statistika', range_seg($days, '/admin/stats'), 'Saytning o\'z statistikasi: cookie\'siz, botlar va admin\'lar hisobga olinmaydi.')
-        . '<div class="kpis">' . kpi('Tashrif buyuruvchilar', num($t['visitors']), $delta($t['visitors'], $p['visitors']))
+    $head = page_head('Statistika', stats_range_seg($days, $f) . btn_link(stats_url(['_path' => '/admin/stats/visits']), 'clock', 'Tashriflar jurnali', 'ghost'),
+        'Har bir kishi, tashrif va sahifa ko\'rish. Cookie ishlatilmaydi; botlar va admin\'lar hisobga olinmaydi.');
+    $body = $head . stats_filter_bar($f)
+        . '<p class="live"><i></i>Hozir saytda: <b>' . num($live) . '</b> kishi <span class="muted">(oxirgi 5 daqiqa)</span></p>'
+        . '<div class="kpis">'
+        . kpi('Kishilar', num($t['people']), $delta($t['people'], $p['people']))
+        . kpi('Tashriflar', num($t['visits']), $t['visits'] ? round($t['return_visits'] / $t['visits'] * 100) . '% qaytib kelganlar' : '')
         . kpi('Sahifa ko\'rishlar', num($t['views']), $delta($t['views'], $p['views']))
-        . kpi('Bir tashrifda sahifa', (string)$t['per_visit'])
-        . kpi('Lead\'lar', num($t['leads']), 'Konversiya: ' . $t['conversion'] . '%') . '</div>'
-        . '<section class="card"><h2>Kunlik tashriflar</h2>' . line_chart(array_keys($daily), [['Ko\'rishlar', array_column($daily, 0)], ['Tashrif buyuruvchilar', array_column($daily, 1)]]) . '</section>'
-        . '<div class="cols">'
-        . '<section class="card"><h2>Eng ko\'p ko\'rilgan sahifalar</h2>' . bar_list(stats_top('path', $from, $to, 12), fn($k) => page_label($k)) . '</section>'
-        . '<section class="card"><h2>Qayerdan kelishdi</h2>' . bar_list(stats_top('referrer_host', $from, $to, 12)) . '<p class="help">To\'g\'ridan-to\'g\'ri kirishlar (manzilni yozib yoki saqlangan havoladan) bu ro\'yxatga kirmaydi.</p></section>'
-        . '<section class="card"><h2>Kampaniyalar (UTM source)</h2>' . bar_list(stats_top('utm_source', $from, $to, 10)) . '<p class="help">Reklama havolalariga <code>?utm_source=instagram</code> qo\'shsangiz, shu yerda alohida ko\'rinadi.</p></section>'
-        . '<section class="card"><h2>Qurilmalar</h2>' . bar_list($devices, fn($k) => $devNames[$k] ?? $k) . '</section>'
-        . '<section class="card"><h2>Lead\'lar manbasi</h2>' . bar_list($leadSources) . '</section>'
-        . ($countries ? '<section class="card"><h2>Davlatlar</h2>' . bar_list($countries) . '</section>' : '')
+        . kpi('O\'rtacha tashrif', duration_label($t['duration']), $t['pages'] . ' sahifa, ' . $t['bounce'] . '% bitta sahifada chiqib ketgan')
+        . kpi('Lead\'lar', num($t['leads']), $t['people'] ? 'Konversiya: ' . round($t['leads'] / $t['people'] * 100, 1) . '%' : '')
+        . '</div>';
+
+    $hours = stats_hours($from, $to, $f);
+    if ($days > 1) {
+        $daily = stats_daily_f($from, $to, $f);
+        $body .= '<section class="card"><h2>Kunlik</h2>' . line_chart(array_keys($daily), [['Ko\'rishlar', array_column($daily, 0)], ['Kishilar', array_column($daily, 1)]]) . '</section>';
+    }
+    $body .= '<section class="card"><h2>Kun soatlari bo\'yicha</h2><p class="help">Qaysi soatda ko\'proq kirishadi (sayt vaqti, ' . e(date_default_timezone_get()) . '). Ustunlar kishilar soni.</p>' . hour_bars($hours) . '</section>';
+
+    $devNames = ['desktop' => 'Kompyuter', 'mobile' => 'Telefon', 'tablet' => 'Planshet'];
+    [$geoOk, $geoDate] = geo_status();
+    $geoNote = $geoOk ? '<p class="help">Davlat IP manzildan aniqlanadi, IP saqlanmaydi. Baza: <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a>, ' . e(fmt_date($geoDate)) . '.</p>'
+        : '<p class="help">Davlatlar bazasi hali yuklanmagan: server uni o\'zi yuklab oladi (kuniga bir urinish). Yangi tashriflardan boshlab davlat ko\'rinadi.</p>';
+
+    $body .= '<div class="cols st-cols">'
+        . stats_card('Davlatlar', 'country', stats_breakdown('country', $from, $to, $f, 15), $f, fn($k) => $k === '' ? 'Aniqlanmagan' : country_name($k), $geoNote)
+        . stats_card('Qayerdan kelishdi', 'ref', stats_breakdown('referrer_host', $from, $to, $f, 15), $f, fn($k) => source_label($k), '<p class="help">"To\'g\'ridan-to\'g\'ri": manzilni yozib, saqlangan havoladan yoki ilovalardan (ba\'zi Telegram/Instagram havolalari ham) kirganlar.</p>')
+        . stats_card('Sahifalar', 'page', stats_breakdown('path', $from, $to, $f, 15), $f, fn($k) => page_label($k))
+        . stats_simple_card('Kirish sahifalari', 'Tashrif qaysi sahifadan boshlangan', stats_entries($from, $to, $f, 10), fn($k) => page_label($k), 'tashrif')
+        . stats_card('Kampaniyalar (UTM)', 'utm', stats_breakdown('utm_source', $from, $to, $f, 10), $f, fn($k) => $k === '' ? 'UTM\'siz' : $k, '<p class="help">Reklama havolalariga <code>?utm_source=instagram</code> qo\'shsangiz, shu yerda alohida ko\'rinadi.</p>')
+        . stats_card('Qurilmalar', 'device', stats_breakdown('device', $from, $to, $f, 5), $f, fn($k) => $devNames[$k] ?? ($k ?: 'Noma\'lum'))
+        . stats_card('Brauzerlar', 'browser', stats_breakdown('browser', $from, $to, $f, 10), $f, fn($k) => $k ?: 'Noma\'lum (eski yozuvlar)')
+        . stats_card('Operatsion tizimlar', 'os', stats_breakdown('os', $from, $to, $f, 10), $f, fn($k) => $k ?: 'Noma\'lum (eski yozuvlar)')
         . '</div>';
     send_admin(admin_page('Statistika', $body));
+}
+
+/** Visit log: who came, from where, which pages in which order */
+function admin_stats_visits(): never
+{
+    [$days, $from, $to] = range_from_query([1, 7, 30, 90], 7);
+    $f = stats_filters();
+    $per = 40;
+    $pg = max(1, (int)($_GET['p'] ?? 1));
+    [$total, $visits] = stats_visits($from, $to, $f, $per, ($pg - 1) * $per);
+    $devNames = ['desktop' => 'Kompyuter', 'mobile' => 'Telefon', 'tablet' => 'Planshet'];
+    $rows = '';
+    foreach ($visits as $v) {
+        $a = $v['first'];
+        $dur = strtotime($v['ended']) - strtotime($v['started']);
+        $path = '';
+        foreach ($v['pages'] as $i => $pv) {
+            $path .= '<li><time>' . e(date('H:i:s', strtotime($pv['created_at']))) . '</time><span>' . e(page_label($pv['path'])) . '</span><small>' . e($pv['path']) . '</small></li>';
+        }
+        $who = ($a['country'] ?? '') !== '' ? country_name($a['country']) : 'Davlat aniqlanmagan';
+        $tech = implode(' · ', array_filter([$devNames[$a['device'] ?? ''] ?? '', $a['os'] ?? '', $a['browser'] ?? '']));
+        $rows .= '<details class="visit"><summary>'
+            . '<span class="v-time"><b>' . e(date('H:i', strtotime($v['started']))) . '</b><small>' . e(fmt_date(substr($v['started'], 0, 10))) . '</small></span>'
+            . '<span class="v-who"><b>' . e($who) . '</b><small>' . e($tech) . '</small></span>'
+            . '<span class="v-src"><b>' . e(source_label((string)($a['referrer_host'] ?? ''), (string)($a['utm_source'] ?? ''))) . '</b><small>Kirdi: ' . e(page_label((string)($a['path'] ?? ''))) . '</small></span>'
+            . '<span class="v-n"><b>' . num((int)$v['n']) . ' sahifa</b><small>' . e(duration_label($dur)) . '</small></span>'
+            . '<span class="v-tag">' . (!empty($a['is_return']) ? '<em class="pill">Qaytib kelgan</em>' : '<em class="pill new">Yangi</em>') . '</span>'
+            . icon('chevron-down') . '</summary><ol class="v-path">' . $path . '</ol></details>';
+    }
+    $pages = (int)ceil($total / $per);
+    $nav = '';
+    if ($pages > 1) {
+        $nav = '<div class="pager">' . ($pg > 1 ? btn_link(stats_url(['p' => $pg - 1, '_path' => '/admin/stats/visits']), 'arrow-left', 'Oldingi', 'ghost') : '')
+            . '<span class="muted">' . $pg . ' / ' . $pages . '</span>'
+            . ($pg < $pages ? btn_link(stats_url(['p' => $pg + 1, '_path' => '/admin/stats/visits']), 'arrow-right', 'Keyingi', 'ghost') : '') . '</div>';
+    }
+    $body = '<a class="back" href="' . e(stats_url(['_path' => '/admin/stats', 'p' => null])) . '">' . icon('arrow-left') . 'Statistika</a>'
+        . page_head('Tashriflar jurnali', stats_range_seg($days, $f, '/admin/stats/visits'), num($total) . ' ta tashrif. Bosing: kishi qaysi sahifalarni qaysi tartibda ochganini ko\'rasiz.')
+        . stats_filter_bar($f, '/admin/stats/visits')
+        . ($rows ? '<div class="visits">' . $rows . '</div>' . $nav : '<section class="card">' . empty_state('clock', 'Bu davrda tashrif yo\'q', 'Boshqa davrni tanlang yoki filtrlarni olib tashlang.') . '</section>');
+    send_admin(admin_page('Tashriflar jurnali', $body));
+}
+
+/** Current stats URL with some query values changed (null removes); '_path' sets the page */
+function stats_url(array $set = []): string
+{
+    $q = $_GET;
+    unset($q['p']);
+    $path = $set['_path'] ?? strtok($_SERVER['REQUEST_URI'] ?? '/admin/stats', '?');
+    unset($set['_path']);
+    foreach ($set as $k => $v) { if ($v === null) unset($q[$k]); else $q[$k] = $v; }
+    return $path . ($q ? '?' . http_build_query($q) : '');
+}
+
+function stats_range_seg(int $days, array $f, string $path = '/admin/stats'): string
+{
+    $items = [];
+    foreach ([1 => 'Bugun', 7 => '7 kun', 30 => '30 kun', 90 => '90 kun'] as $d => $label) $items[(string)$d] = [$label, stats_url(['days' => $d, '_path' => $path])];
+    return seg($items, (string)$days);
+}
+
+/** Active filters as removable chips */
+function stats_filter_bar(array $f, string $path = '/admin/stats'): string
+{
+    if (!$f) return '';
+    $names = ['country' => 'Davlat', 'ref' => 'Manba', 'utm' => 'Kampaniya', 'page' => 'Sahifa', 'device' => 'Qurilma', 'browser' => 'Brauzer', 'os' => 'Tizim', 'visitor' => 'Kishi'];
+    $devNames = ['desktop' => 'Kompyuter', 'mobile' => 'Telefon', 'tablet' => 'Planshet'];
+    $chips = '';
+    foreach ($f as $k => $v) {
+        $val = match ($k) {
+            'country' => $v === '-' ? 'Aniqlanmagan' : country_name($v),
+            'ref' => source_label($v === '-' ? '' : $v),
+            'page' => page_label($v),
+            'device' => $devNames[$v] ?? $v,
+            'visitor' => $v === 'return' ? 'Qaytib kelgan' : 'Yangi',
+            default => $v === '-' ? 'Bo\'sh' : $v,
+        };
+        $chips .= '<a class="fchip" href="' . e(stats_url([$k => null, '_path' => $path])) . '" title="Filtrni olib tashlash"><span>' . e($names[$k] ?? $k) . ':</span> ' . e($val) . icon('x') . '</a>';
+    }
+    return '<div class="fbar"><span class="muted">Filtr:</span>' . $chips . '<a class="fclear" href="' . e(strtok(stats_url(['_path' => $path]), '?') . (isset($_GET['days']) ? '?days=' . (int)$_GET['days'] : '')) . '">Hammasini tozalash</a></div>';
+}
+
+/** Breakdown card: each row filters the whole page; people, visits and views per row */
+function stats_card(string $title, string $key, array $rows, array $f, callable $label, string $foot = ''): string
+{
+    if (!$rows) return '<section class="card"><h2>' . e($title) . '</h2><p class="muted pad-s">Ma\'lumot yo\'q.</p>' . $foot . '</section>';
+    $max = max(array_column($rows, 1)) ?: 1;
+    $sum = array_sum(array_column($rows, 1)) ?: 1;
+    $html = '<section class="card"><h2>' . e($title) . '</h2><div class="bd"><div class="bd-h"><span></span><span>Kishi</span><span>Tashrif</span><span>Ko\'rish</span></div>';
+    foreach ($rows as [$k, $people, $visits, $views]) {
+        $on = ($f[$key] ?? null) === ($k === '' ? '-' : $k);
+        $href = stats_url([$key => $k === '' ? '-' : $k]);
+        $html .= '<a class="bd-r' . ($on ? ' on' : '') . '" href="' . e($href) . '" title="Faqat shuni ko\'rsatish">'
+            . '<span class="bd-n"><b>' . e($label($k)) . '</b><i style="width:' . max(1, round($people / $max * 100, 1)) . '%"></i></span>'
+            . '<span>' . num($people) . '<small>' . round($people / $sum * 100) . '%</small></span><span>' . num($visits) . '</span><span>' . num($views) . '</span></a>';
+    }
+    return $html . '</div>' . $foot . '</section>';
+}
+
+function stats_simple_card(string $title, string $sub, array $rows, callable $label, string $unit): string
+{
+    $items = [];
+    foreach ($rows as [$k, $n]) $items[$label($k)] = $n;
+    return '<section class="card"><h2>' . e($title) . '</h2><p class="help">' . e($sub) . '</p>' . bar_list($items, null, ' ' . $unit) . '</section>';
+}
+
+/** 24 columns, one per hour; values printed above the bars */
+function hour_bars(array $hours): string
+{
+    $max = max(array_column($hours, 1)) ?: 1;
+    $html = '<div class="hours" role="img" aria-label="Soatlar bo\'yicha kishilar">';
+    foreach ($hours as $h => [$views, $people]) {
+        $html .= '<div class="hr" title="' . sprintf('%02d:00', $h) . ' — ' . num($people) . ' kishi, ' . num($views) . ' ko\'rish"><b>' . ($people ? num($people) : '') . '</b><span><i style="height:' . ($people ? max(3, round($people / $max * 100)) : 0) . '%"></i></span><small>' . sprintf('%02d', $h) . '</small></div>';
+    }
+    $rows = '';
+    foreach ($hours as $h => [$views, $people]) if ($views) $rows .= '<tr><td>' . sprintf('%02d:00–%02d:59', $h, $h) . '</td><td class="r">' . num($people) . '</td><td class="r">' . num($views) . '</td></tr>';
+    return $html . '</div><details class="tview"><summary>Jadval ko\'rinishi</summary><table class="tbl"><thead><tr><th>Soat</th><th class="r">Kishi</th><th class="r">Ko\'rish</th></tr></thead><tbody>' . ($rows ?: '<tr><td colspan="3" class="muted">Ma\'lumot yo\'q</td></tr>') . '</tbody></table></details>';
+}
+
+function duration_label(int $sec): string
+{
+    if ($sec < 1) return '0 s';
+    if ($sec < 60) return $sec . ' s';
+    $m = intdiv($sec, 60);
+    return $m < 60 ? $m . ' daq ' . ($sec % 60) . ' s' : intdiv($m, 60) . ' soat ' . ($m % 60) . ' daq';
 }
 
 /* ---------------- Google (GA4 + Search Console) ---------------- */

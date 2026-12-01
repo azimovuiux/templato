@@ -184,6 +184,7 @@ function admin_dispatch(string $path): void
         '#^/messages(/.*)?$#' => fn() => redirect('/admin/leads'),
         // Statistics
         '#^/stats$#' => fn() => (require_perm('stats') ?: admin_stats()),
+        '#^/stats/visits$#' => fn() => (require_perm('stats') ?: admin_stats_visits()),
         '#^/stats/google$#' => fn() => (require_perm('stats') ?: admin_google()),
         // Users
         '#^/users$#' => fn() => (require_perm('users') ?: admin_users()),

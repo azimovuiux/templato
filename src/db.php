@@ -6,7 +6,7 @@
  */
 declare(strict_types=1);
 
-const SCHEMA_VERSION = '3';
+const SCHEMA_VERSION = '4';
 
 function db(): PDO
 {
@@ -145,6 +145,19 @@ function migrations(): array
             add_column($pdo, 'users', 'totp_enabled', 'TINYINT(1) NOT NULL DEFAULT 0');
             add_column($pdo, 'users', 'totp_last_step', 'BIGINT NULL');
             add_column($pdo, 'users', 'recovery_codes', 'TEXT NULL');
+        },
+        4 => function (PDO $pdo): void {
+            // Detailed statistics: browser, OS, visits (sessions) and new vs returning visitors
+            add_column($pdo, 'page_views', 'browser', "VARCHAR(20) NOT NULL DEFAULT ''");
+            add_column($pdo, 'page_views', 'os', "VARCHAR(20) NOT NULL DEFAULT ''");
+            add_column($pdo, 'page_views', 'vkey', "CHAR(16) NOT NULL DEFAULT ''");
+            add_column($pdo, 'page_views', 'sid', "CHAR(12) NOT NULL DEFAULT ''");
+            add_column($pdo, 'page_views', 'is_return', 'TINYINT(1) NOT NULL DEFAULT 0');
+            try { $pdo->exec('ALTER TABLE page_views ADD KEY visitor_time (visitor, created_at)'); } catch (PDOException $e) {}
+            try { $pdo->exec('ALTER TABLE page_views ADD KEY vkey_day (vkey, day)'); } catch (PDOException $e) {}
+            try { $pdo->exec('ALTER TABLE page_views ADD KEY sid (sid)'); } catch (PDOException $e) {}
+            // Old views get one visit per visitor and day
+            $pdo->exec("UPDATE page_views SET sid = LEFT(SHA2(CONCAT(day, visitor), 256), 12) WHERE sid = ''");
         },
     ];
 }
