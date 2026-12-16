@@ -1,0 +1,166 @@
+[
+    {
+        "slug": "lasagna",
+        "name": "Lasagna",
+        "data": {
+            "sub": "Family Restaurant Template",
+            "group": "hospitality",
+            "cat": "Restaurants",
+            "agent": true,
+            "url": "https://www.framer.com/marketplace/templates/lasagna/",
+            "live": "https://lasagna.framer.website/",
+            "images": [
+                "/img/templates/lasagna/images/01.webp",
+                "/img/templates/lasagna/images/02.webp",
+                "/img/templates/lasagna/images/03.webp"
+            ],
+            "best": "Lasagna is a warm, colourful template for family restaurants, trattorias and neighbourhood kitchens.",
+            "description": [
+                "Guests pass plates across the hero, lay their own table, order delivery and book a seat, and every list is run from the CMS."
+            ],
+            "pages": [],
+            "pageCount": null,
+            "unit": "pages",
+            "videos": [],
+            "coverVideo": "",
+            "seo": [],
+            "price": 0,
+            "author": "Mirjalol Tilavov"
+        }
+    },
+    {
+        "slug": "cayenne",
+        "name": "Cayenne",
+        "data": {
+            "sub": "Creative Studio Portfolio Template",
+            "group": "portfolio",
+            "cat": "Portfolio",
+            "agent": true,
+            "url": "https://www.framer.com/marketplace/templates/cayenne/",
+            "live": "https://cayenne.framer.website/",
+            "images": [
+                "/img/templates/cayenne/images/01.webp",
+                "/img/templates/cayenne/images/02.webp",
+                "/img/templates/cayenne/images/03.webp",
+                "/img/templates/cayenne/images/04.webp"
+            ],
+            "best": "Cayenne is a portfolio for studios that would rather show the work than talk about it.",
+            "description": [
+                "Every project becomes a tile on a slowly turning planet that visitors drag, hover and open."
+            ],
+            "pages": [],
+            "pageCount": null,
+            "unit": "pages",
+            "videos": [],
+            "coverVideo": "",
+            "seo": [],
+            "price": 0,
+            "author": "Mahmud Azimov"
+        }
+    },
+    {
+        "slug": "souffle",
+        "name": "Souffle",
+        "data": {
+            "sub": "Art Director Portfolio Template",
+            "group": "portfolio",
+            "cat": "Portfolio",
+            "agent": true,
+            "url": "https://www.framer.com/marketplace/templates/souffle/",
+            "live": "https://souffle.framer.website/",
+            "images": [
+                "/img/templates/souffle/images/01.webp",
+                "/img/templates/souffle/images/02.webp",
+                "/img/templates/souffle/images/03.webp",
+                "/img/templates/souffle/images/04.webp"
+            ],
+            "best": "Soufflé is an editorial portfolio for art directors, photographers and set designers.",
+            "description": [
+                "The hero flips through your photographs on hard cuts, the Work page sends seven frames climbing a staircase, and the About page opens photos right inside its sentences. Black, white and your pictures, nothing else."
+            ],
+            "pages": [
+                "Home",
+                "Work",
+                "Project",
+                "About",
+                "Contact",
+                "404"
+            ],
+            "pageCount": null,
+            "unit": "pages",
+            "videos": [],
+            "coverVideo": "",
+            "seo": [],
+            "price": 0,
+            "author": "Mahmud Azimov"
+        }
+    },
+    {
+        "slug": "traveliz",
+        "name": "Traveliz",
+        "data": {
+            "sub": "Tour & Travel Agency Template",
+            "group": "hospitality",
+            "cat": "Travel",
+            "agent": true,
+            "url": "https://www.framer.com/marketplace/templates/traveliz/",
+            "live": "https://traveliz.framer.website/",
+            "images": [
+                "/img/templates/traveliz/images/01.webp",
+                "/img/templates/traveliz/images/02.webp",
+                "/img/templates/traveliz/images/03.webp"
+            ],
+            "best": "Traveliz is a Framer template for tour and travel agencies that sell ready-made packages.",
+            "description": [
+                "Each tour in the CMS becomes a boarding pass in the hero, a card in the catalogue and a detail page with a request form, so a new trip goes live by filling in one CMS item."
+            ],
+            "pages": [],
+            "pageCount": null,
+            "unit": "pages",
+            "videos": [],
+            "coverVideo": "",
+            "seo": [],
+            "price": 0,
+            "author": "SevenDesign"
+        }
+    },
+    {
+        "slug": "bergamot",
+        "name": "Bergamot",
+        "data": {
+            "sub": "Strategy Consulting Template",
+            "group": "agency",
+            "cat": "Consulting",
+            "agent": true,
+            "url": "https://www.framer.com/marketplace/templates/bergamot/",
+            "live": "https://bergamot.framer.website/",
+            "images": [
+                "/img/templates/bergamot/images/01.webp",
+                "/img/templates/bergamot/images/02.webp",
+                "/img/templates/bergamot/images/03.webp"
+            ],
+            "best": "Bergamot is a consulting template that feels senior from the first scroll.",
+            "description": [
+                "A living pixel field moves behind every hero, images resolve from pixels and results count up as charts fill in. Calm, precise, made to win board-level clients."
+            ],
+            "pages": [
+                "Home",
+                "Services",
+                "Industries",
+                "Work",
+                "Insights",
+                "Company",
+                "Contact",
+                "Case study",
+                "Article"
+            ],
+            "pageCount": null,
+            "unit": "pages",
+            "videos": [],
+            "coverVideo": "",
+            "seo": [],
+            "price": 0,
+            "author": "SevenDesign"
+        }
+    }
+]

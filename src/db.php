@@ -6,7 +6,7 @@
  */
 declare(strict_types=1);
 
-const SCHEMA_VERSION = '5';
+const SCHEMA_VERSION = '6';
 
 function db(): PDO
 {
@@ -74,6 +74,24 @@ function column_exists(PDO $pdo, string $table, string $column): bool
 function add_column(PDO $pdo, string $table, string $column, string $definition): void
 {
     if (!column_exists($pdo, $table, $column)) $pdo->exec("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
+}
+
+/** Adds the templates listed in a JSON file ([{slug, name, data}]) to the end of the catalog, published.
+    Slugs that already exist are left untouched, so edits made in the admin are kept. */
+function add_templates_from_file(PDO $pdo, string $file): void
+{
+    $list = json_decode((string)@file_get_contents($file), true);
+    if (!is_array($list)) return;
+    $exists = $pdo->prepare('SELECT 1 FROM templates WHERE slug = ?');
+    $insert = $pdo->prepare('INSERT INTO templates (slug, name, sort_order, published, data) VALUES (?, ?, ?, 1, ?)');
+    $order = (int)$pdo->query('SELECT COALESCE(MAX(sort_order), 0) FROM templates')->fetchColumn();
+    foreach ($list as $t) {
+        if (empty($t['slug']) || empty($t['name']) || !is_array($t['data'] ?? null)) continue;
+        $exists->execute([$t['slug']]);
+        if ($exists->fetchColumn()) continue;
+        $order += 10;
+        $insert->execute([$t['slug'], $t['name'], $order, json_enc($t['data'])]);
+    }
 }
 
 /** Schema changes after version 1, keyed by the version they bring the database to */
@@ -168,6 +186,10 @@ function migrations(): array
             $home['hero']['video'] = '/video/templato-hero.mp4';
             $home['hero']['image'] = '/img/home/hero/templato-hero-poster.webp';
             $pdo->prepare("UPDATE pages SET data = ? WHERE name = 'home'")->execute([json_enc($home)]);
+        },
+        6 => function (PDO $pdo): void {
+            // New Framer templates (December 2026): added once, skipped if the slug already exists
+            add_templates_from_file($pdo, ROOT . '/database/templates-2026-12.json');
         },
     ];
 }
