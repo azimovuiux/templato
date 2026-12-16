@@ -6,7 +6,7 @@
  */
 declare(strict_types=1);
 
-const SCHEMA_VERSION = '6';
+const SCHEMA_VERSION = '7';
 
 function db(): PDO
 {
@@ -190,6 +190,16 @@ function migrations(): array
         6 => function (PDO $pdo): void {
             // New Framer templates (December 2026): added once, skipped if the slug already exists
             add_templates_from_file($pdo, ROOT . '/database/templates-2026-12.json');
+        },
+        7 => function (PDO $pdo): void {
+            // Home "Latest templates": Cayenne, Souffle, Bergamot first, in place of Palazzo, Praline and Jewelia
+            $json = $pdo->query("SELECT data FROM pages WHERE name = 'home'")->fetchColumn();
+            if ($json === false) return;
+            $home = json_decode((string)$json, true) ?: [];
+            $new = ['cayenne', 'souffle', 'bergamot'];
+            $keep = array_values(array_filter((array)($home['featured'] ?? []), fn($s) => !in_array($s, array_merge($new, ['palazzo', 'praline', 'jewelia']), true)));
+            $home['featured'] = array_merge($new, $keep);
+            $pdo->prepare("UPDATE pages SET data = ? WHERE name = 'home'")->execute([json_enc($home)]);
         },
     ];
 }
